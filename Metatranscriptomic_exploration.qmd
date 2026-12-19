@@ -1,0 +1,374 @@
+---
+title: "Exploring microbial transcription in the northern Bering and Chukchi Seas"
+---
+
+# Context and objectives
+
+The first BIOPOLE study used metatranscriptomics alongside ¹⁵N incubations to investigate nitrogen cycling. Here we explore the wider range of microbial functions expressed across the northern Bering (NB), southern Chukchi (SC) and northern Chukchi (NC) shelves.
+
+The [environmental profiles](Environmental_characterisation.qmd) show contrasting water-column structure and particulate organic matter concentrations. Before comparing transcription across these environments, we ask how much of the recovered signal we can assign to functions and taxa, and how much we would lose by filtering low-coverage genes.
+
+# Sample processing and sequencing
+
+At each depth, 12 L of seawater were distributed across three 0.22 µm Sterivex filters. RNA was extracted from nine filters using the RNeasy PowerSoil Total RNA Kit. The Centre for Genomic Research (CGR, Liverpool) processed nine environmental samples and a negative control under project SSP203072.
+
+Following DNase treatment, rRNA was depleted using a custom seawater riboPOOL (70% standard seawater, 20% *Thalassiosira pseudonana* and 10% *Gephyrocapsa huxleyi* probes). Directional NEBNext Ultra II libraries were sequenced on an Illumina NovaSeq X Plus (2 × 150 bp). The sequencing data are deposited under [ENA PRJEB120798](https://www.ebi.ac.uk/ena/browser/view/PRJEB120798).
+
+Cutadapt 4.5 removed adapters and low-quality bases. Both mates had to pass the minimum length of 15 bp. The CGR summary below establishes how much sequencing data remained before computational rRNA removal.
+
+```{r}
+#| label: setup
+#| cache: false
+#| code-summary: "Show inputs and sample checks"
+library(readr)
+library(ggplot2)
+library(knitr)
+station_files <- setNames(file.path("data", paste0("St", 1:3, "_gene_coverage_annotations.tsv")),
+                          paste0("St", 1:3))
+tax_file <- "data/taxonomy_all.rds"
+meta_file <- "data/BIOPOLE_metaT_environment.csv"
+inputs <- c(station_files, tax_file, meta_file)
+if (any(!file.exists(inputs))) stop("Missing files: ", paste(inputs[!file.exists(inputs)], collapse = ", "))
+meta <- read_csv(meta_file, show_col_types = FALSE)
+ids <- c("NB_S","NB_M","NB_B","SC_S","SC_M","SC_B","NC_M","NC_B")
+station_key <- c(St1 = "NB", St2 = "NC", St3 = "SC")
+cols <- c(NB = "#1264A1", SC = "#C44D17", NC = "#008275")
+stopifnot(nrow(meta) == 8, setequal(meta$sample_alias, ids), !anyDuplicated(meta$sample))
+meta <- meta[match(ids, meta$sample_alias), ]
+meta$assembly <- sub("_.*", "", meta$sample)
+stopifnot(all(station_key[meta$assembly] == meta$station_name),
+          all(sub("^St[123]_", "", meta$sample) == sub("^[0-9]+-", "", meta$old_name)),
+          all(paste0(meta$station_name, "_", sub(".*([SMB])$", "\\1", meta$sample)) == ids))
+fmt <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+span <- function(x, digits = 1) paste(formatC(range(x), format = "f", digits = digits), collapse = "–")
+plot_theme <- theme_minimal(base_size = 12) +
+  theme(legend.position = "top", panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold", colour = "#12334A"))
+```
+
+```{r}
+#| label: tbl-sequencing
+#| tbl-cap: "CGR sequencing yield in millions of read pairs. Retention uses the rounded counts reported by CGR."
+qc <- data.frame(library_id = c("1-S4S","2-S4M","3-S4B","4-S13S","5-S13M","6-S13B",
+                                "7-S14S","8-S14M","9-S14B","10-negative_control"),
+  raw = c(422.03,559.84,613.03,9.89,240.41,617.78,526.76,526.33,571.17,5.92),
+  trimmed = c(418.30,557.67,611.42,7.81,238.67,615.94,524.35,524.19,569.59,5.16))
+qc$alias <- as.character(meta$sample_alias[match(qc$library_id, meta$old_name)])
+stopifnot(setequal(na.omit(qc$alias), ids))
+qc$alias[c(4,10)] <- c("NC_S (excluded)", "Control")
+qc$retained <- 100 * qc$trimmed / qc$raw
+kable(qc[c("library_id","alias","raw","trimmed","retained")], digits = 2,
+      col.names = c("Library","Sample","Raw (M)","Trimmed (M)","Retained (%)"))
+```
+
+The eight retained samples yielded 238.67–615.94 million trimmed pairs each. Low RNA recovery at NC_S coincided with a much smaller library (7.81 million pairs), which was excluded. The control yielded 5.16 million pairs. Assessing contamination would require examining their composition.
+
+# Bioinformatics workflow
+
+SortMeRNA 4.3 screened trimmed reads against the sensitive Rfam seed database. Non-rRNA reads were co-assembled **separately for each station** using MEGAHIT in meta-sensitive mode, retaining contigs ≥500 bp. Bowtie2 mapped each sample back to its station assembly. Samtools sorted and indexed the mapped reads.
+
+Anvi’o v8 predicted genes and estimated their mean coverage in each sample. KOfam and NCBI COG annotations link genes to orthologous groups. Kaiju classified predicted proteins against nr_euk to include microbial eukaryotes alongside bacteria, archaea and viruses.
+
+<details>
+<summary>Show representative commands used on the cluster</summary>
+
+The examples use shell variables for the input paths and computing resources. The assembly inputs are comma-separated lists of forward and reverse files for one station. Mapping and profiling are repeated for each sample.
+
+```bash
+# Per sample
+sortmerna --ref smr_v4.3_sensitive_db_rfam_seeds.fasta \
+  --reads "$R1" --reads "$R2" --threads "$THREADS" --fastx --out2 --paired_in \
+  --aligned "${SAMPLE}_rRNA" --other "${SAMPLE}_RNA_clean" --workdir "$WORKDIR"
+# Per station
+megahit -1 "$FWD_LIST" -2 "$REV_LIST" -t 60 --presets meta-sensitive \
+  --min-contig-len 500 -m 0.9 -o "${ST}_megahit_out"
+seqkit stats "${ST}_megahit_out/final.contigs.fa"
+# Use the same reformatted contigs for the index and the anvi'o database
+bowtie2-build "$CONTIGS" "$IDX"
+anvi-gen-contigs-database -f "$CONTIGS" -o "$DB" -n "${ST} Chukchi Sea metaT"
+anvi-run-hmms -c "$DB" --num-threads 20
+anvi-run-ncbi-cogs -c "$DB"
+anvi-run-kegg-kofams -c "$DB"
+# Per sample
+bowtie2 -x "$IDX" -1 "$CLEAN_R1" -2 "$CLEAN_R2" -p "$THREADS" -S "${SAMPLE}.sam"
+samtools view -F 4 -bS "${SAMPLE}.sam" -o "${SAMPLE}-RAW.bam"
+samtools sort -@ "$THREADS" "${SAMPLE}-RAW.bam" -o "${SAMPLE}.bam"
+samtools index "${SAMPLE}.bam"
+anvi-profile -i "${SAMPLE}.bam" -c "$DB" --output-dir "${SAMPLE}_profile" --num-threads 20
+# After profiling all samples from the station
+anvi-merge "${ST}"_*_profile/PROFILE.db -o "${ST}_MERGED" -c "$DB"
+anvi-export-gene-coverage-and-detection -c "$DB" -p "${ST}_MERGED/PROFILE.db" \
+  -O "${ST}_gene_expression"
+anvi-get-sequences-for-gene-calls -c "$DB" --get-aa-sequences -o "${ST}_genes.faa"
+kaiju -t "$NODES" -f "$NR_EUK" -i "${ST}_genes.faa" -o "${ST}_genes_kaiju.out" -p -v -z 60
+kaiju-addTaxonNames -t "$NODES" -n "$NAMES" -i "${ST}_genes_kaiju.out" \
+  -o "${ST}_genes_kaiju_names.out" -r superkingdom,phylum,class,order,family,genus,species
+```
+
+</details>
+
+The three assemblies define different gene catalogues. A zero within an assembly indicates no mapped coverage for that gene in that sample. A gene missing from another assembly may simply have escaped recovery. The current exports do not contain post-SortMeRNA read counts or mapping rates, so we cannot yet compare read recovery across stations.
+
+# Data preparation and annotation coverage
+
+The analysis uses the three station coverage tables, the Kaiju assignments and the eight-sample environmental table. We check the field count of every record before import because an extra field in the original St2 export displaced its annotations. Each station is processed separately to limit memory use.
+
+```{r}
+#| label: import-checks
+#| code-summary: "Show file validation and taxonomy matching"
+annotation_cols <- c("KO_ID","KO_function","KEGG_Module","KEGG_BRITE","KEGG_Class",
+                     "COG_ID","COG_Function","COG_Category","COG_Pathway")
+expected <- c(St1 = 2028862L, St2 = 2591975L, St3 = 1848132L)
+ranks <- c("superkingdom","phylum","class","order","family","genus","species")
+read_station <- function(st) {
+  path <- station_files[[st]]
+  samples <- meta$sample[meta$assembly == st]
+  header <- strsplit(readLines(path, n = 1L, warn = FALSE), "\t", fixed = TRUE)[[1]]
+  wanted <- c("gene_callers_id", samples, annotation_cols)
+  if (anyDuplicated(header) || !setequal(header, wanted))
+    stop(st, ": unexpected header. Check sample and annotation columns.")
+  widths <- count_fields(path, tokenizer = tokenizer_delim("\t"))
+  bad <- which(is.na(widths) | widths != length(header))
+  if (length(bad)) stop(st, ": unexpected field count at record ", bad[1],
+                        ". Check the corrected TSV before proceeding.")
+  if (length(widths) - 1L != expected[[st]]) stop(st, ": unexpected row count.")
+  # Retain only the fields needed for this stage. Specify types even for sparse columns.
+  types <- setNames(rep("_", length(header)), header)
+  types["gene_callers_id"] <- "i"
+  types[samples] <- "d"
+  types[c("KO_ID","COG_ID")] <- "c"
+  g <- read_tsv(path, col_types = paste0(types, collapse = ""), na = c("", "NA"),
+                progress = FALSE, show_col_types = FALSE, lazy = FALSE)
+  stop_for_problems(g)
+  stopifnot(nrow(g) == expected[[st]], !anyNA(g$gene_callers_id),
+            !anyDuplicated(g$gene_callers_id))
+  for (v in samples) {
+    y <- g[[v]]
+    if (any(!is.finite(y) | y < 0) || !any(y > 0)) stop("Check coverage in ", v)
+  }
+  for (v in c("KO_ID","COG_ID")) {
+    g[[v]] <- trimws(g[[v]])
+    g[[v]][g[[v]] %in% c("", "NA")] <- NA_character_
+    if (all(is.na(g[[v]]))) stop(st, ": no assignments in ", v)
+  }
+  if (!any(grepl("^COG[0-9]+", g$COG_ID))) stop(st, ": check COG_ID alignment.")
+  g
+}
+read_tax <- function() {
+  tx <- readRDS(tax_file)
+  tx <- as.data.frame(tx[c("assembly","gene_callers_id",ranks)])
+  stopifnot(!anyNA(tx$gene_callers_id), all(tx$assembly %in% names(station_files)))
+  tx
+}
+# Match numeric gene identifiers only within their own assembly.
+match_tax <- function(st, g, tx) {
+  a <- tx[tx$assembly == st, , drop = FALSE]
+  stopifnot(nrow(a) > 0, !anyDuplicated(a$gene_callers_id))
+  ix <- match(g$gene_callers_id, a$gene_callers_id)
+  if (sum(!is.na(ix)) != nrow(a)) stop(st, ": unmatched Kaiju identifiers.")
+  flags <- lapply(a[ranks], function(v) {
+    valid <- !is.na(v) & !tolower(trimws(v)) %in% c("", "na","unclassified","unassigned","unknown")
+    !is.na(ix) & valid[ix]
+  })
+  list(matched = !is.na(ix), rank = flags)
+}
+```
+
+A gene is counted as detected when its coverage is positive. We compare the percentage of detected genes carrying annotations with their share of summed mean gene coverage. The latter gives more weight to highly covered genes and is distinct from the percentage of reads mapped.
+
+```{r}
+#| label: gene-summaries
+#| code-summary: "Show gene-level summaries and filtering calculations"
+# Build a gene-to-KO index once per assembly. Keep each distinct KO once per gene.
+ko_index <- function(x) {
+  rows <- which(!is.na(x))
+  keys <- unique(x[rows])
+  tokens <- lapply(strsplit(keys, ";", fixed = TRUE), function(z) unique(trimws(z)))
+  if (any(lengths(tokens) == 0) || any(!grepl("^K[0-9]{5}$", unlist(tokens))))
+    stop("Unexpected KO identifier or separator. Inspect KO_ID before splitting.")
+  code <- match(x[rows], keys)
+  list(row = rep(rows, lengths(tokens)[code]), ko = unlist(tokens[code], use.names = FALSE),
+       multi = rows[lengths(tokens)[code] > 1])
+}
+cuts <- c(0, .01, .1, .5, 1, 5)
+groups <- c("KO and COG","KO only","COG only","Neither")
+summarise_sample <- function(y, alias, grp, tax, ki, multi_cog) {
+  seen <- y > 0
+  n <- sum(seen)
+  total <- sum(y)
+  has_ko <- grp <= 2L
+  coverage_share <- function(mask) 100 * sum(y[mask]) / total
+  functional <- data.frame(sample = alias, group = groups,
+    genes = 100 * tabulate(grp[seen], nbins = 4) / n,
+    coverage = vapply(1:4, function(k) coverage_share(grp == k), numeric(1)))
+  rank_table <- do.call(rbind, lapply(c("All genes","KO-annotated genes"), function(pool) {
+    use <- if (pool == "All genes") seen else seen & has_ko
+    denom <- sum(y[use])
+    if (denom <= 0) stop(alias, ": no covered genes in ", pool)
+    data.frame(sample = alias, pool = pool, rank = ranks,
+      genes = 100 * vapply(tax$rank, function(x) sum(x & use), numeric(1)) / sum(use),
+      coverage = 100 * vapply(tax$rank, function(x) sum(y[x & use]), numeric(1)) / denom,
+      row.names = NULL)
+  }))
+  # Only the largest gene coverage supporting a KO determines its survival at a cut-off.
+  ko_max <- tapply(y[ki$row], ki$ko, max)
+  nko <- sum(ko_max > 0)
+  sorted <- sort(y[seen], decreasing = TRUE)
+  cum <- cumsum(sorted) / total
+  points <- unique(c(1L, round(exp(seq(0, log(n), length.out = 400))), n))
+  curve <- data.frame(sample = alias, genes = 100 * points / n, coverage = 100 * cum[points])
+  counts <- vapply(c(.5,.8,.95), function(q) which(cum >= q)[1], integer(1))
+  hist_data <- hist(log10(sorted), breaks = seq(floor(log10(min(sorted))) - .1,
+                 ceiling(log10(max(sorted))) + .2, by = .1), plot = FALSE)
+  distribution <- data.frame(sample = alias, mid = hist_data$mids,
+                             pct = 100 * hist_data$counts / n)
+  sensitivity <- do.call(rbind, lapply(cuts, function(t) {
+    keep <- seen & y >= t
+    data.frame(sample = alias, threshold = t, genes = 100 * sum(keep) / n,
+               coverage = coverage_share(keep), kos = 100 * sum(ko_max > 0 & ko_max >= t) / nko)
+  }))
+  summary <- data.frame(sample = alias, detected = n, kos = nko,
+    multi_ko_pct = 100 * sum(y[ki$multi]) / total,
+    multi_cog_pct = 100 * sum(y[multi_cog]) / total,
+    n50 = counts[1], n80 = counts[2], n95 = counts[3])
+  list(summary = summary, functional = functional, taxonomy = rank_table,
+       distribution = distribution, curve = curve, sensitivity = sensitivity)
+}
+run_qc <- function() {
+  tx <- read_tax()
+  assemblies <- samples <- list()
+  for (st in names(station_files)) {
+    g <- read_station(st)
+    tax <- match_tax(st, g, tx)
+    ki <- ko_index(g$KO_ID)
+    multi_cog <- which(grepl("!!!", g$COG_ID, fixed = TRUE))
+    grp <- 1L + 2L * is.na(g$KO_ID) + is.na(g$COG_ID)
+    assemblies[[st]] <- data.frame(assembly = st, station = station_key[[st]],
+      genes = nrow(g), KO = sum(!is.na(g$KO_ID)), COG = sum(!is.na(g$COG_ID)),
+      Kaiju = sum(tax$matched), multi_KO = length(ki$multi), multi_COG = length(multi_cog))
+    for (j in which(meta$assembly == st)) {
+      alias <- meta$sample_alias[j]
+      samples[[alias]] <- summarise_sample(g[[meta$sample[j]]], alias, grp, tax, ki, multi_cog)
+    }
+    rm(g, tax, ki, grp, multi_cog)
+    invisible(gc())
+  }
+  stopifnot(setequal(names(samples), ids))
+  out <- lapply(names(samples[[1]]), function(k) {
+    d <- do.call(rbind, lapply(samples[ids], function(x) x[[k]]))
+    d$sample <- factor(d$sample, levels = ids)
+    d$station <- factor(sub("_.*", "", as.character(d$sample)), levels = names(cols))
+    rownames(d) <- NULL
+    d
+  })
+  names(out) <- names(samples[[1]])
+  out$assembly <- do.call(rbind, assemblies)
+  out
+}
+results <- run_qc()
+```
+
+```{r}
+#| label: tbl-assemblies
+#| tbl-cap: "Predicted genes by assembly. KO, COG and Kaiju counts overlap. Multi-KO and multi-COG count genes with multiple assignments."
+a <- results$assembly
+kable(data.frame(Station = a$station, lapply(a[3:8], fmt)), row.names = FALSE,
+      col.names = c("Station","Genes","KO","COG","Kaiju","Multi-KO","Multi-COG"))
+```
+
+NC had the most predicted genes despite contributing only two libraries. Differences in assembly fragmentation and recovery could affect these counts. Across the three assemblies, Kaiju matched `r fmt(sum(a$Kaiju))` of `r fmt(sum(a$genes))` predicted genes (`r round(100 * sum(a$Kaiju)/sum(a$genes), 1)`%).
+
+```{r}
+#| label: fig-function
+#| fig-cap: "Functional annotation of detected genes and their contribution to total gene coverage. Each gene contributes once per sample."
+f <- results$functional
+bars <- rbind(transform(f, metric = "Detected genes", pct = genes),
+              transform(f, metric = "Summed gene coverage", pct = coverage))
+bars$group <- factor(bars$group, levels = groups)
+ggplot(bars, aes(sample, pct, fill = group)) +
+  geom_col(width = .8) + facet_wrap(~metric) +
+  scale_fill_manual(NULL, values = c("#125B82","#55A7B0","#DE8739","#DBE2E6")) +
+  labs(x = NULL, y = "Share (%)") + plot_theme +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+unassigned <- subset(f, group == "Neither")
+cog_only <- subset(f, group == "COG only")
+```
+
+Genes without a KO or COG accounted for `r span(unassigned$genes)`% of detected genes and `r span(unassigned$coverage)`% of coverage across samples. Adding COGs to a KO-only analysis brings a further `r span(cog_only$coverage)`% of total coverage into the annotated fraction.
+
+```{r}
+#| label: fig-taxonomy
+#| fig-cap: "Percentage of coverage with a reported taxonomic label at each rank. Each panel uses its own coverage total as denominator."
+tx_plot <- results$taxonomy
+tx_plot$rank <- factor(tx_plot$rank, levels = ranks)
+tx_plot$layer <- factor(meta$depth_layer[match(tx_plot$sample, ids)],
+                        levels = c("Surface","Mid","Bottom"))
+ggplot(tx_plot, aes(rank, coverage, group = sample, colour = station, linetype = layer)) +
+  geom_line(linewidth = .7) + geom_point(size = 1.5) + facet_wrap(~pool) +
+  scale_colour_manual("Station", values = cols) + scale_linetype_discrete("Depth") +
+  scale_y_continuous(limits = c(0,100)) + labs(x = NULL, y = "Coverage with a label (%)") +
+  plot_theme + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+at_rank <- function(k) subset(tx_plot, pool == "KO-annotated genes" & rank == k)$coverage
+```
+
+Family labels covered `r span(at_rank("family"))`% of KO-associated coverage, compared with `r span(at_rank("genus"))`% for genera. Kaiju can report a descriptive label such as “archaeon” in the species field. We therefore assess label availability here and will check taxonomic specificity before attributing functions to individual taxa.
+
+# Distribution of transcript coverage
+
+A few highly covered genes can dominate community profiles. We examine the distribution of positive gene coverage and the number of genes needed to account for most of the signal before choosing a filtering threshold.
+
+```{r}
+#| label: fig-distribution
+#| fig-height: 4.5
+#| fig-cap: "Positive gene coverage in equal log10 intervals. Heights give the percentage of detected genes in each interval."
+layer_order <- c("Surface","Mid","Bottom")
+with_layer <- function(d) {
+  d$layer <- factor(meta$depth_layer[match(d$sample, ids)], levels = layer_order)
+  d
+}
+ggplot(with_layer(results$distribution), aes(mid, pct, colour = station)) +
+  geom_line(linewidth = .8) + facet_wrap(~layer, nrow = 1) +
+  scale_colour_manual("Station", values = cols) +
+  labs(x = "log10 mean gene coverage", y = "Detected genes per interval (%)") + plot_theme
+```
+
+```{r}
+#| label: fig-cumulative
+#| fig-height: 4.4
+#| fig-cap: "Genes ranked from highest to lowest coverage. The dashed line marks 80% of total coverage."
+ggplot(with_layer(results$curve), aes(genes, coverage, colour = station)) +
+  geom_hline(yintercept = 80, linetype = 2, colour = "grey55") +
+  geom_line(linewidth = .8) + facet_wrap(~layer, nrow = 1) +
+  scale_colour_manual("Station", values = cols) +
+  labs(x = "Cumulative share of detected genes (%)", y = "Cumulative coverage (%)") + plot_theme
+```
+
+```{r}
+#| label: tbl-dominance
+#| tbl-cap: "Numbers of genes contributing 50%, 80% and 95% of coverage. The final two columns give the percentage of total coverage from genes with multiple KO or COG assignments."
+s <- results$summary
+kable(data.frame(Sample = s$sample, lapply(s[c("detected","kos","n50","n80","n95")], fmt),
+                 KO = round(s$multi_ko_pct, 2), COG = round(s$multi_cog_pct, 2)),
+      col.names = c("Sample","Genes","KOs","50%","80%","95%","Multi-KO (%)","Multi-COG (%)"),
+      row.names = FALSE)
+share80 <- 100 * s$n80 / s$detected
+```
+
+The fraction of detected genes accounting for 80% of coverage ranged from `r round(min(share80), 1)`% (`r as.character(s$sample[which.min(share80)])`) to `r round(max(share80), 1)`% (`r as.character(s$sample[which.max(share80)])`). A smaller fraction indicates that coverage is concentrated in fewer genes. Crediting a gene’s full coverage to every annotation would count multiply assigned genes more than once.
+
+```{r}
+#| label: tbl-filter
+#| tbl-cap: "Effect of applying each minimum coverage to individual genes. Values are median percentages retained across eight samples, with ranges in parentheses."
+sens <- results$sensitivity
+range_text <- function(v) sprintf("%.1f (%.1f–%.1f)", median(v), min(v), max(v))
+retention <- do.call(rbind, lapply(cuts, function(t) {
+  d <- sens[sens$threshold == t, ]
+  data.frame(Minimum = if (t == 0) "> 0" else paste("≥", t),
+             Genes = range_text(d$genes), Coverage = range_text(d$coverage),
+             KOs = range_text(d$kos))
+}))
+kable(retention, row.names = FALSE)
+trial <- subset(sens, threshold == .1)
+```
+
+A KO is retained if at least one gene carrying it passes the threshold. At a minimum coverage of 0.1, the median loss is `r round(100 - median(trial$coverage), 2)`% of summed coverage and `r round(100 - median(trial$kos), 2)`% of detected KOs. A small loss of total coverage can still remove uncommon functions. All positive observations remain available for the next stage, when we will compare normalisation approaches.

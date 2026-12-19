@@ -1,9 +1,39 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - Environmental_characterisation.qmd
+    - Metatranscriptomic_exploration.qmd
 
 website:
-  title: "BIOPOLE Report"
-  navbar: false
+  title: "BIOPOLE – Chukchi Sea"
+  navbar:
+    background: primary
+    left:
+      - text: "Environmental characterisation"
+        href: Environmental_characterisation.qmd
+      - text: "Metatranscriptomic exploration"
+        href: Metatranscriptomic_exploration.qmd
+    right:
+      - icon: github
+        href: https://github.com/Nathhub/BIOPOLE_metaT_2
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    toc-expand: true
+    number-sections: true
+    code-fold: true
+    code-summary: "Show R code"
+    fig-width: 10
+    fig-height: 5
+    fig-dpi: 180
+
 execute:
-  freeze: false
+  echo: true
+  warning: false
+  message: false
+  cache: true
+  freeze: auto

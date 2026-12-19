@@ -1,0 +1,421 @@
+---
+title: "Environmental and biogeochemical profiles of the northern Bering and Chukchi Seas"
+output-file: index.html
+---
+
+# Context and objectives
+
+In September 2023, the R/V *Sikuliaq* sampled the northern Bering and Chukchi shelves during the DBO–EcoFOCI cruise SKQ23-12S. Seawater samples were collected at three stations near the seasonal sea-ice minimum.
+
+The first manuscript used metatranscriptomics alongside ¹⁵N incubations to investigate denitrification and anammox. The second study asks how microbial transcription varies across the shelf and through the water column. Here we compare stratification, dissolved nutrients and suspended organic matter around the eight retained metatranscriptomes. We also identify environmental features that fall between the sampled depths.
+
+# Sampling design and measurements
+
+```{r}
+#| label: setup
+#| cache: false
+#| code-summary: "Show data imports and sample checks"
+library(ggplot2)
+library(knitr)
+read_env <- function(file) read.csv(file.path("data", file),
+  na.strings = c("", "NA"), fileEncoding = "UTF-8", stringsAsFactors = FALSE)
+profiles <- read_env("BIOPOLE_environment_profiles.csv")
+environment <- read_env("BIOPOLE_metaT_environment.csv")
+ids <- c("NB", "SC", "NC")
+cols <- c(NB = "#1264A1", SC = "#C44D17", NC = "#008275")
+marks <- c(NB = 21, SC = 22, NC = 24)
+station_labels <- c("Northern Bering (NB)", "Southern Chukchi (SC)", "Northern Chukchi (NC)")
+profiles$station_name <- factor(profiles$station_name, levels = ids)
+profiles <- profiles[order(profiles$station_name, profiles$pressure_dbar), ]
+# UNESCO (1983), Technical Papers in Marine Science 44.
+# Convert sea pressure to depth at each CTD latitude, then round to the
+# whole-metre resolution of the recorded bottle and RNA sampling depths.
+depth_from_pressure <- function(p, latitude) {
+  s2 <- sin(latitude * pi / 180)^2
+  gravity <- 9.780318 * (1 + (5.2788e-3 + 2.36e-5 * s2) * s2) + 1.092e-6 * p
+  geopotential <- (((-1.82e-15 * p + 2.279e-10) * p - 2.2512e-5) * p + 9.72659) * p
+  geopotential / gravity
+}
+profiles$profile_depth_m <- round(depth_from_pressure(profiles$pressure_dbar,
+                                                      profiles$ctd_latitude))
+stopifnot(all(is.finite(profiles$profile_depth_m)),
+          all(with(subset(profiles, !is.na(part_depth_m)), profile_depth_m == part_depth_m)))
+profiles$paired <- !is.na(profiles$sample_alias)
+stations <- environment[match(ids, environment$station_name), ]
+stopifnot(nrow(environment) == 8, !anyDuplicated(environment$sample_alias),
+          !anyDuplicated(profiles[c("station_name","pressure_dbar")]),
+          sum(profiles$paired) == 8,
+          setequal(na.omit(profiles$sample_alias), environment$sample_alias))
+library(ggOceanMaps)
+library(here)
+
+options(
+  ggOceanMaps.datapath = here(".ggOceanMaps_data"),
+  timeout = 600
+)
+
+dir.create(
+  getOption("ggOceanMaps.datapath"),
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+```
+
+## Station locations
+
+```{r}
+#| label: tbl-stations
+#| tbl-cap: "Station positions and sampling dates from the metatranscriptome metadata."
+kable(data.frame(Station = ids, Site = stations$cruise_station,
+   Date = format(as.Date(stations$collection_date), "%d %b %Y"),
+   "Latitude (°N)" = round(stations$latitude, 4),
+   "Longitude (°W)" = round(-stations$longitude, 4), check.names = FALSE))
+```
+
+```{r}
+#| label: fig-stations
+#| fig-cap: "Sampling positions from the northern Bering Sea to the northern Chukchi shelf."
+#| fig-width: 7
+#| fig-height: 4.4
+#| out-width: 100%
+
+basemap(
+  shapefiles = "DecimalDegree",
+  limits = c(-175, -160, 63, 73),
+  bathy.style = "raster_continuous_blues"
+) +
+  geom_point(
+    data = stations,
+    aes(longitude, latitude),
+    inherit.aes = FALSE,
+    shape = 21,
+    fill = unname(cols[as.character(stations$station_name)]),
+    colour = "black",
+    size = 4,
+    stroke = 0.5
+  ) +
+  geom_text(
+    data = stations,
+    aes(longitude, latitude, label = station_name),
+    inherit.aes = FALSE,
+    nudge_x = 0.92,
+    hjust = 0,
+    fontface = "bold",
+    size = 3.5
+  ) +
+  labs(x = NULL, y = NULL) +
+  theme_bw() +
+  theme(
+    panel.grid.major = element_line(
+      colour = "grey85",
+      linewidth = 0.3
+    ),
+    panel.grid.minor = element_blank(),
+    axis.title = element_blank(),
+    axis.text.x = element_text(size = 9, angle = 45, hjust = 1, vjust = 1)
+  )
+```
+
+## Vertical coverage
+
+```{r}
+#| label: fig-design
+#| fig-cap: "CTD lines end at the deepest observation. Circles show bottle and RNA sampling levels. The cross marks the excluded NC surface library."
+#| fig-height: 3.8
+design <- do.call(rbind, lapply(ids, function(s) {
+  x <- subset(profiles, station_name == s)
+  rbind(data.frame(st = s, type = "Nutrients", z = x$profile_depth_m[!is.na(x$nitrate)]),
+        data.frame(st = s, type = "Particles", z = na.omit(x$part_depth_m)),
+        data.frame(st = s, type = "RNA", z = na.omit(x$depth_m)))
+}))
+design$st <- factor(design$st, levels = ids)
+casts <- aggregate(profile_depth_m ~ station_name, profiles, max)
+names(casts) <- c("st", "end")
+ggplot() +
+  geom_segment(data = casts, aes(x = "CTD", xend = "CTD", y = 0, yend = end,
+                                 colour = st), linewidth = 1.5) +
+  geom_point(data = design, aes(type, z, colour = st), size = 3) +
+  geom_point(data = subset(design, st == "NC" & type == "Particles" & z == 2),
+             aes("RNA", z), shape = 4, size = 3, stroke = 1) +
+  facet_wrap(~ st, nrow = 1) + scale_colour_manual(values = cols) +
+  scale_x_discrete(limits = c("CTD", "Nutrients", "Particles", "RNA"), position = "top") +
+  scale_y_reverse(breaks = c(0,10,20,30,40,45)) +
+  labs(x = NULL, y = "Depth (m)") +
+  theme_minimal(base_size = 12) + theme(legend.position = "none", panel.grid.minor = element_blank())
+```
+
+CTD and nutrient depths were calculated from pressure and latitude using the UNESCO (1983) equation and rounded to the nearest metre. Particulate and RNA depths follow the sampling records.
+
+All three stations have RNA samples from 30 m and near the bottom. Only NB and SC have retained surface libraries. The NC surface measurements provide environmental context for the deeper samples.
+
+## Measurements
+
+CTD sensors recorded temperature, salinity, density anomaly (σ<sub>t</sub>), oxygen, chlorophyll fluorescence and photosynthetically active radiation (PAR). Dissolved nutrients were measured by autoanalysis of filtered Niskin water.
+
+For particulate analyses, seawater was drawn into acid-rinsed carboys. Combustion elemental analysis coupled to isotope-ratio mass spectrometry measured carbon and nitrogen on GF/F filters. The δ¹³C and δ¹⁵N values represent **natural abundance** in suspended material, measured separately from the tracer incubations. Particulate phosphorus was determined by digestion following Karl et al. (1991). The RNA samples used 0.22 µm Sterivex filters, so the two collections may represent different particle size fractions.
+
+# Hydrography
+
+Filled symbols mark levels with retained RNA samples. Open symbols show additional bottle observations. Lines between bottle samples guide the eye. Each panel has its own horizontal scale.
+
+```{r}
+#| label: fig-ctd
+#| fig-cap: "Hydrographic profiles and light availability. Fluorescence is a proxy for chlorophyll."
+
+# Check match
+matched <- profiles[match(environment$sample_alias, profiles$sample_alias), ]
+stopifnot(nrow(profiles) == 128, sum(!is.na(profiles$nitrate)) == 16,
+          sum(!is.na(profiles$poc)) == 9,
+          all(as.character(matched$station_name) == environment$station_name),
+          all(matched$profile_depth_m == environment$depth_m),
+          all(matched$part_depth_m == environment$depth_m))
+fields <- c("temperature","salinity","sigma_t","oxygen","oxygen_sat","chlorophyll",
+            "par","nitrate","nitrite","ammonium","phosphate","silicate","din",
+            "din_to_phosphate","poc","pon","pop","cn_molar","cp_molar",
+            "np_molar","d13c_vpdb","d15n_air")
+stopifnot(all(vapply(fields, function(v)
+  isTRUE(all.equal(matched[[v]], environment[[v]])), logical(1))))
+
+# Make plot
+profile_plot <- function(labels, kind, refs = NULL) {
+  z <- if (kind == "particles") profiles$part_depth_m else profiles$profile_depth_m
+  long <- do.call(rbind, lapply(names(labels), function(v)
+    data.frame(st = profiles$station_name, paired = profiles$paired,
+               variable = v, z = z, value = profiles[[v]])))
+  long$variable <- factor(long$variable, levels = names(labels))
+  obs <- subset(long, !is.na(value) & !is.na(z))
+  g <- ggplot(obs, aes(value, z, colour = st, group = st)) +
+    facet_wrap(~variable, ncol = 4, scales = "free_x",
+               labeller = as_labeller(labels)) +
+    scale_y_reverse(limits = c(47, 0), breaks = c(0,10,20,30,40,45)) +
+    scale_x_continuous(n.breaks = 4, expand = expansion(mult = .11)) +
+    scale_colour_manual(NULL, values = cols, breaks = ids, labels = station_labels) +
+    scale_shape_manual(NULL, values = marks, breaks = ids, labels = station_labels) +
+    scale_fill_manual(values = cols, guide = "none") +
+    labs(x = NULL, y = "Depth (m)") +
+    theme_minimal(base_size = 12) +
+    theme(legend.position = "top", panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_blank(), panel.background = element_rect(
+          fill = "#F5F9FA", colour = NA), strip.text = element_text(
+          face = "bold", colour = "#12334A"), panel.spacing = grid::unit(1.1, "lines"))
+  if (!is.null(refs)) {
+    lines <- data.frame(variable = factor(names(refs), levels = names(labels)),
+                        ref = unname(refs))
+    g <- g + geom_vline(data = lines, aes(xintercept = ref),
+                       linetype = "dashed", colour = "grey50", linewidth = .45)
+  }
+  g <- g + geom_path(linewidth = .7)
+  if (kind != "ctd") g <- g + geom_point(aes(shape = st), fill = "white", size = 2.5)
+  g + geom_point(data = subset(obs, paired), aes(shape = st, fill = st),
+                 size = 3, stroke = .6)
+}
+
+profile_plot(c(temperature = "Temperature (°C)", salinity = "Salinity (PSU)",
+  sigma_t = "Density anomaly (kg/m³)", chlorophyll = "Chl fluorescence (µg/L)",
+  oxygen = "Oxygen (µmol/kg)", oxygen_sat = "Oxygen saturation (%)",
+  par = "PAR (µmol m⁻² s⁻¹)"), "ctd")
+```
+
+**NB** was nearly uniform, with a temperature range of less than 0.1 °C and little change in salinity. **SC** showed the largest density contrast. Its fluorescence maximum at 16 m fell between the 2 and 30 m RNA samples.
+
+At **NC**, the sharpest density increase occurred at 23–24 m. Both retained RNA samples lay below this transition in water colder than −1 °C. The common 30 m sampling depth therefore represents different hydrographic conditions across the three stations.
+
+# Dissolved inorganic nutrients
+
+Dissolved inorganic nitrogen (DIN) is the sum of nitrate, nitrite and ammonium. DIN:P is the molar ratio of DIN to dissolved phosphate.
+
+```{r}
+#| label: fig-nutrients
+#| fig-cap: "Dissolved nutrient concentrations and molar DIN:P at 16 bottle sampling levels."
+profile_plot(c(nitrate = "Nitrate (µM)", nitrite = "Nitrite (µM)",
+  ammonium = "Ammonium (µM)", din = "DIN (µM)", phosphate = "Phosphate (µM)",
+  silicate = "Silicate (µM)", din_to_phosphate = "DIN:P (mol/mol)"), "nutrients")
+```
+
+NB retained approximately 32 µM DIN throughout the profile. At SC, DIN rose from 1.81 µM at 2 m to 10.92 µM at 45 m. The surface DIN:P ratio of 2.04 indicates little inorganic nitrogen relative to phosphate. This raises a question about microbial nitrogen acquisition, although concentrations alone cannot establish nutrient limitation.
+
+At NC, DIN increased from 0.42 to 15.76 µM between 20 and 30 m, across the density transition. Both retained samples represent the nutrient-rich lower layer, which limits comparisons with the depleted surface water.
+
+# Suspended particulate organic matter
+
+POC, PON and POP denote particulate organic carbon, nitrogen and phosphorus. Elemental ratios use molar concentrations. Carbon and nitrogen isotope values are expressed relative to VPDB and atmospheric N₂, respectively.
+
+```{r}
+#| label: fig-particles
+#| fig-cap: "Particulate concentrations, elemental ratios and stable isotope composition. Dashed lines show Redfield reference ratios (106 C to 16 N to 1 P)."
+profile_plot(c(poc = "POC (µmol C/L)", pon = "PON (µmol N/L)",
+  pop = "POP (µmol P/L)", d13c_vpdb = "δ¹³C (‰ VPDB)",
+  cn_molar = "C:N (mol/mol)", cp_molar = "C:P (mol/mol)",
+  np_molar = "N:P (mol/mol)", d15n_air = "δ¹⁵N (‰ air)"),
+  "particles", c(cn_molar = 106/16, cp_molar = 106, np_molar = 16))
+```
+
+**Particle concentrations.** At SC, POC more than doubled from 7.73 to 17.13 µmol C/L between 30 and 45 m, while chlorophyll fluorescence fell from 0.48 to 0.20 µg/L. The deepest sample also had the highest PON and POP of the nine observations. Sinking material and sediment resuspension are both plausible contributors.
+
+**Elemental composition.** From 30 m to the deepest sample, C:N increased at SC and NC but decreased at NB. The high surface C:P at NC (153) coincided with the lowest POP concentration (0.041 µmol P/L). No surface RNA sample is available to test a corresponding transcriptional response there.
+
+**Stable isotopes.** At SC, δ¹³C increased from −28.54‰ at the surface to −24.08‰ near the bottom. The lowest δ¹⁵N occurred at 30 m (3.16‰). NB δ¹³C varied by only 0.32‰. These profiles, also reported in the first manuscript, are consistent with differences in particle sources or processing history but cannot distinguish between them.
+
+The SC contrast between high near-bottom POC and low fluorescence provides a starting point for the second manuscript. Do transcripts associated with organic substrate uptake and degradation also increase towards the seabed?
+
+# Relationships between environmental variables
+
+Several measurements may describe the same environmental gradient. We compared their ranks across the nine station–depth combinations to identify which variables could be grouped in the subsequent analysis.
+
+```{r}
+#| label: fig-correlations
+#| fig-height: 7.6
+#| fig-cap: "Spearman correlations across nine station–depth combinations. The lower triangle shows each variable pair once. Derived ratios are excluded."
+
+levels9 <- profiles[!is.na(profiles$poc), ]
+levels9$site <- paste(levels9$station_name, levels9$part_depth_m)
+rownames(levels9) <- levels9$site
+stopifnot(nrow(levels9) == 9, sum(levels9$paired) == 8,
+          identical(levels9$site[!levels9$paired], "NC 2"),
+          all(complete.cases(levels9[setdiff(fields, "par")])))
+
+hydro_vars <- c("temperature","salinity","sigma_t","oxygen","chlorophyll",
+                "nitrate","nitrite","ammonium","phosphate","silicate")
+particle_vars <- c("poc","pon","pop","d13c_vpdb","d15n_air")
+all_vars <- c(hydro_vars, particle_vars)
+short <- setNames(c("Temp.","Salinity","Density","Oxygen","Fluor.","NO₃","NO₂",
+                    "NH₄","PO₄","Si","POC","PON","POP","δ¹³C","δ¹⁵N","DIN"),
+                  c(all_vars,"din"))
+short_math <- setNames(expression("Temp.","Salinity","Density","Oxygen","Fluor.",
+                                 NO[3]^"-",NO[2]^"-",NH[4]^"+",PO[4]^"3-","Si",
+                                 "POC","PON","POP",delta^{13}*C,delta^{15}*N,"DIN"),
+                       c(all_vars,"din"))
+
+r <- cor(levels9[all_vars], method = "spearman")
+ij <- which(lower.tri(r), arr.ind = TRUE)
+cells <- data.frame(x = ij[,2], y = ij[,1], rho = r[ij])
+diverging <- function(title) scale_fill_gradient2(name = title, low = "#185790",
+    mid = "#FAFBF9", high = "#AC411A", midpoint = 0, limits = c(-1,1))
+
+ggplot(cells, aes(x, y, fill = rho)) +
+  geom_tile(colour = "white") +
+  geom_text(aes(label = sprintf("%.2f", rho),
+                colour = abs(rho) > .67), size = 3.2) +
+  scale_colour_manual(values = c("FALSE" = "#17314A","TRUE" = "white"), guide = "none") +
+  scale_x_continuous(breaks = 1:14, labels = unname(short_math[all_vars[1:14]])) +
+  scale_y_reverse(breaks = 2:15, labels = unname(short_math[all_vars[2:15]])) +
+  diverging(expression(rho)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid = element_blank(),
+        axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+POC varied closely with PON (ρ = 0.95) and POP (ρ = 0.98), but showed little overall association with chlorophyll fluorescence (ρ = −0.05), suggesting that fluorescence alone poorly reflects variations in particulate carbon concentrations.
+
+Dissolved oxygen was negatively correlated with all other environmental variables, particularly silicate (ρ = −0.93), nitrate (ρ = −0.85), phosphate (ρ = −0.78) and salinity (ρ = −0.78). This pattern is consistent with organic matter remineralisation, which consumes oxygen and releases nutrients, although differences in water-mass origin and ventilation may also contribute.
+
+# Multivariate environmental characterisation
+
+Do differences in suspended particles follow the same pattern as differences in water properties? We compared the nine samples using separate principal component analyses (PCAs) of hydrography and nutrients, particulate matter, and a combined set of variables. Each variable was standardised. The combined PCA uses POC to represent particle concentration.
+
+```{r}
+#| label: fig-ordination
+#| fig-height: 4.7
+#| fig-cap: "Environmental PCA scores. Lines connect successive sampling depths at each station. Labels give depth in metres. Each panel has its own axes and percentages of variance explained."
+station_scales <- list(
+  scale_colour_manual(NULL, values = cols, breaks = ids, labels = station_labels),
+  scale_shape_manual(NULL, values = marks, breaks = ids, labels = station_labels),
+  scale_fill_manual(values = cols, guide = "none"))
+sets <- list("Hydrography and nutrients" = hydro_vars,
+             "Particulate matter" = particle_vars,
+             "Integrated" = c("temperature","salinity","oxygen","chlorophyll",
+                              "din","poc","d13c_vpdb","d15n_air"))
+# Anchor axis signs to make scores and loadings reproducible across R builds.
+anchors <- list(c("salinity","temperature"),c("poc","d15n_air"),
+                c("salinity","chlorophyll"))
+fit_env <- function(vars, anchor) {
+  fit <- prcomp(levels9[vars], center = TRUE, scale. = TRUE)
+  for (j in 1:2) {
+    if (fit$rotation[anchor[j], j] < 0) {
+      fit$x[,j] <- -fit$x[,j]
+      fit$rotation[,j] <- -fit$rotation[,j]
+    }
+  }
+  fit
+}
+fits <- Map(fit_env, sets, anchors)
+scores_env <- do.call(rbind, lapply(seq_along(fits), function(j) {
+  fit <- fits[[j]]
+  pct <- 100 * fit$sdev^2 / sum(fit$sdev^2)
+  data.frame(fit$x[,1:2], st = levels9$station_name, paired = levels9$paired,
+             z = levels9$part_depth_m, site = levels9$site,
+             panel = sprintf("%s\nPC1 %.1f%%  ·  PC2 %.1f%%", names(sets)[j], pct[1], pct[2]))
+}))
+scores_env$panel <- factor(scores_env$panel, levels = unique(scores_env$panel))
+scores_env$label <- as.character(scores_env$z)
+# Keep closely spaced scores legible.
+close <- as.integer(scores_env$panel) == 1
+nb_group <- as.integer(scores_env$panel) != 2 & scores_env$st == "NB"
+scores_env$label[nb_group] <- rep(c("3, 30, 41","",""), 2)
+scores_env$label[close & scores_env$st == "NC"] <- c("2","30, 37","")
+scores_env$v <- ifelse(scores_env$z == 30, 1.85, -.9)
+scores_env$v[close & scores_env$site == "NC 30"] <- 1.8
+scores_env$h <- .5
+scores_env$h[scores_env$site == "NB 41"] <- 0
+scores_env$h[scores_env$site == "NB 3"] <- 1
+scores_env$h[nb_group] <- .65
+scores_env$v[nb_group] <- -1.75
+scores_env$v[scores_env$site == "NC 2"] <- -1.3
+scores_env$h[scores_env$site == "NC 37" & as.integer(scores_env$panel)==2] <- 1.25
+ggplot(scores_env, aes(PC1, PC2, colour = st)) +
+  geom_hline(yintercept = 0, colour = "grey84") +
+  geom_vline(xintercept = 0, colour = "grey84") +
+  geom_path(aes(group = st), linewidth = .5, alpha = .7) +
+  geom_point(aes(shape = st), fill = "white", size = 3) +
+  geom_point(data = subset(scores_env, paired), aes(shape = st, fill = st), size = 3) +
+  geom_text(aes(label = label, vjust = v, hjust = h), size = 3.2, show.legend = FALSE) +
+  facet_wrap(~panel, scales = "free", nrow = 1) + station_scales +
+  scale_x_continuous(expand = expansion(mult = .18)) +
+  scale_y_continuous(expand = expansion(mult = .2)) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "top", panel.grid.minor = element_blank(),
+        strip.text = element_text(face = "bold", colour = "#12334A"))
+```
+
+The close clustering of all three NB samples, particularly in the hydrographic and integrated PCAs, reflects the vertically homogeneous conditions of the well-mixed northern Bering Sea station. In contrast, the greater separation between sampling depths at SC and NC reflects stronger vertical environmental gradients.
+
+At SC, the 30 m sample lay between the surface and bottom samples in the hydrographic PCA, yet its particulate composition resembled the surface sample. The 45 m sample stood apart because of its high POC, PON and POP. At NC, the separation between the surface and deeper water was apparent in all three analyses.
+
+# Environmental context of the eight metatranscriptomes
+
+To identify useful comparisons for the transcriptional analysis, we examined which conditions distinguished each RNA sample. The heatmap compares each variable with its mean across the eight retained samples, excluding the NC surface observation.
+
+```{r}
+#| label: fig-rna-environment
+#| fig-cap: "Values are standardised separately for each variable across the eight RNA samples. Orange indicates values above the mean and blue below it. Columns follow increasing depth within each station."
+#| fig-height: 6.8
+rna <- levels9[levels9$paired, ]
+heat_vars <- c(all_vars,"cn_molar","cp_molar","np_molar")
+heat_names <- c(short_math[all_vars],
+                expression(cn_molar = "C:N", cp_molar = "C:P", np_molar = "N:P"))
+z <- scale(rna[heat_vars])
+hm <- as.data.frame(as.table(z), responseName = "score")
+names(hm) <- c("site","variable","score")
+hm$site <- factor(hm$site, levels = rna$site)
+hm$variable <- factor(hm$variable, levels = rev(heat_vars))
+hm$st <- rna$station_name[match(hm$site, rna$site)]
+axis_labels <- setNames(paste0(rna$sample_alias,"\n",rna$part_depth_m," m"),rna$site)
+ggplot(hm, aes(site, variable, fill = score)) +
+  geom_tile(colour = "white", linewidth = .5) +
+  facet_grid(~st, scales = "free_x", space = "free_x") +
+  scale_x_discrete(labels = axis_labels) +
+scale_y_discrete(labels = function(x) unname(heat_names[x])) +
+scale_fill_gradient2("SD", low = "#185790", mid = "#FAFBF9", high = "#AC411A",
+                       limits = c(-max(abs(z)), max(abs(z)))) +
+  labs(x = NULL, y = NULL) + theme_minimal(base_size = 12) +
+  theme(panel.grid = element_blank(), strip.text = element_text(face = "bold"))
+```
+
+Environmental conditions were relatively homogeneous throughout NB and between the two deeper NC samples, whereas SC exhibited pronounced vertical gradients. NB was characterised by high nutrient concentrations and lower oxygen, while NC was distinguished by colder waters and elevated nitrite and ammonium.
+
+SC_B exhibited the highest particulate organic matter concentrations despite the lowest chlorophyll fluorescence, potentially reflecting sinking or resuspended material. Interestingly, all three 30 m samples showed similar particulate C:N ratios (7.16–7.46) despite contrasting hydrographic conditions.
+
+# Implications for metatranscriptomic exploration
+
+We will first compare SC_B with SC_M for changes in transcripts associated with organic matter degradation and substrate uptake. The same comparison at NB and NC will help assess whether these changes recur near the seabed. Across the three 30 m samples, we will examine which taxa contribute to shared functions.
