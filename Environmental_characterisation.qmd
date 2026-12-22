@@ -5,9 +5,9 @@ output-file: index.html
 
 # Context and objectives
 
-In September 2023, the R/V *Sikuliaq* sampled the northern Bering and Chukchi shelves during the DBO–EcoFOCI cruise SKQ23-12S. Seawater samples were collected at three stations near the seasonal sea-ice minimum.
+In September 2023, the R/V *Sikuliaq* sampled the northern Bering and Chukchi shelves during the DBO–EcoFOCI cruise SKQ23-12S, close to the seasonal sea-ice minimum. Seawater samples were collected at three stations and three depths (surface, mid-water and near-bottom) to investigate microbial nitrogen cycling across contrasting environmental conditions. Sampling combined ¹⁵N isotope incubations and metatranscriptomics with hydrographic measurements and analyses of dissolved nutrients and particulate organic matter.
 
-The first manuscript used metatranscriptomics alongside ¹⁵N incubations to investigate denitrification and anammox. The second study asks how microbial transcription varies across the shelf and through the water column. Here we compare stratification, dissolved nutrients and suspended organic matter around the eight retained metatranscriptomes. We also identify environmental features that fall between the sampled depths.
+While the first manuscript focused on denitrification and anammox, we now aim to explore the wider metatranscriptomic dataset to identify patterns in microbial gene expression and their potential environmental drivers. As a first step, this report characterises the environmental conditions associated with the eight retained metatranscriptomes, examining spatial and vertical variations in water column stratification, dissolved nutrients and particulate organic matter. We also examine the full vertical profiles to identify environmental features that may not be captured by the three discrete sampling depths.
 
 # Sampling design and measurements
 
@@ -15,7 +15,8 @@ The first manuscript used metatranscriptomics alongside ¹⁵N incubations to in
 #| label: setup
 #| cache: false
 #| code-summary: "Show data imports and sample checks"
-library(ggplot2)
+library(tidyverse)
+library(lubridate)
 library(knitr)
 read_env <- function(file) read.csv(file.path("data", file),
   na.strings = c("", "NA"), fileEncoding = "UTF-8", stringsAsFactors = FALSE)
@@ -65,12 +66,72 @@ dir.create(
 
 ```{r}
 #| label: tbl-stations
-#| tbl-cap: "Station positions and sampling dates from the metatranscriptome metadata."
-kable(data.frame(Station = ids, Site = stations$cruise_station,
-   Date = format(as.Date(stations$collection_date), "%d %b %Y"),
-   "Latitude (°N)" = round(stations$latitude, 4),
-   "Longitude (°W)" = round(-stations$longitude, 4), check.names = FALSE))
+#| tbl-cap: "Station locations, CTD cast times and estimated solar conditions at sampling."
+
+station_names <- c(
+  NB = "Northern Bering Sea",
+  SC = "Southern Chukchi Sea",
+  NC = "Northern Chukchi Sea"
+)
+
+# Extract CTD timestamps
+ctd_times <- profiles %>%
+  distinct(station_name, ctd_time_utc) %>%
+  mutate(utc = ymd_hms(ctd_time_utc, tz = "UTC"))
+
+# Calculate local solar time and solar elevation (NOAA equations)
+station_table <- stations %>%
+  mutate(station_name = as.character(ids)) %>%
+  left_join(ctd_times, by = "station_name", relationship = "many-to-one") %>%
+  mutate(
+    decimal_hour = hour(utc) + minute(utc)/60 + second(utc)/3600,
+
+    gamma = 2*pi/365 * (yday(utc) - 1 + (decimal_hour - 12)/24),
+
+    eq_time = 229.18 * (
+      0.000075 + 0.001868*cos(gamma) - 0.032077*sin(gamma) -
+      0.014615*cos(2*gamma) - 0.040849*sin(2*gamma)
+    ),
+
+    declination = 0.006918 -
+      0.399912*cos(gamma) + 0.070257*sin(gamma) -
+      0.006758*cos(2*gamma) + 0.000907*sin(2*gamma) -
+      0.002697*cos(3*gamma) + 0.001480*sin(3*gamma),
+
+    solar_time = utc + (4*longitude + eq_time)*60,
+
+    hour_angle = (decimal_hour*60 + 4*longitude +
+                    eq_time)/4 - 180,
+
+    elevation = asin(
+      sin(latitude*pi/180)*sin(declination) +
+      cos(latitude*pi/180)*cos(declination)*
+        cos(hour_angle*pi/180)
+    ) * 180/pi,
+
+    light = case_when(
+      elevation >= -0.833 ~ "Daylight",
+      elevation >= -18    ~ "Twilight",
+      elevation < -18     ~ "Night"
+    )
+  )
+
+station_table %>%
+  transmute(
+    Station = station_name,
+    Location = unname(station_names[station_name]),
+    Site = cruise_station,
+    `Latitude (°N)` = round(latitude, 4),
+    `Longitude (°W)` = round(-longitude, 4),
+    `CTD time (UTC)` = format(utc, "%d %b %H:%M"),
+    `Local solar time` = format(solar_time, "%d %b %H:%M"),
+    `Solar elevation (°)` = round(elevation, 1),
+    Light = light
+  ) %>%
+  kable()
 ```
+
+CTD casts were conducted at different times of the day. NB and SC were sampled during daylight, in the afternoon and morning respectively, whereas NC was sampled shortly after local solar midnight. These differences should be considered when interpreting photosynthetically active radiation (PAR) profiles and exploring potential diel variation in microbial transcription.
 
 ```{r}
 #| label: fig-stations
@@ -144,8 +205,6 @@ ggplot() +
   theme_minimal(base_size = 12) + theme(legend.position = "none", panel.grid.minor = element_blank())
 ```
 
-CTD and nutrient depths were calculated from pressure and latitude using the UNESCO (1983) equation and rounded to the nearest metre. Particulate and RNA depths follow the sampling records.
-
 All three stations have RNA samples from 30 m and near the bottom. Only NB and SC have retained surface libraries. The NC surface measurements provide environmental context for the deeper samples.
 
 ## Measurements
@@ -156,7 +215,7 @@ For particulate analyses, seawater was drawn into acid-rinsed carboys. Combustio
 
 # Hydrography
 
-Filled symbols mark levels with retained RNA samples. Open symbols show additional bottle observations. Lines between bottle samples guide the eye. Each panel has its own horizontal scale.
+Filled symbols indicate the depths at which the retained metatranscriptomic samples were collected, allowing us to assess how well the sampling strategy captured these features. 
 
 ```{r}
 #| label: fig-ctd
@@ -222,7 +281,7 @@ At **NC**, the sharpest density increase occurred at 23–24 m. Both retained RN
 
 # Dissolved inorganic nutrients
 
-Dissolved inorganic nitrogen (DIN) is the sum of nitrate, nitrite and ammonium. DIN:P is the molar ratio of DIN to dissolved phosphate.
+Dissolved inorganic nitrogen (DIN) is the sum of nitrate, nitrite and ammonium. DIN:P is the molar ratio of DIN to dissolved phosphate. Open symbols represent additional bottle observations. Lines connecting discrete measurements are included to guide the eye
 
 ```{r}
 #| label: fig-nutrients
@@ -232,9 +291,11 @@ profile_plot(c(nitrate = "Nitrate (µM)", nitrite = "Nitrite (µM)",
   silicate = "Silicate (µM)", din_to_phosphate = "DIN:P (mol/mol)"), "nutrients")
 ```
 
-NB retained approximately 32 µM DIN throughout the profile. At SC, DIN rose from 1.81 µM at 2 m to 10.92 µM at 45 m. The surface DIN:P ratio of 2.04 indicates little inorganic nitrogen relative to phosphate. This raises a question about microbial nitrogen acquisition, although concentrations alone cannot establish nutrient limitation.
+**NB** exhibited consistently high concentrations of dissolved inorganic nutrients throughout the water column, with little vertical variability, reflecting the well-mixed conditions observed in the hydrographic profiles. In contrast, both Chukchi Sea stations showed pronounced vertical nutrient gradients associated with water column stratification.
 
-At NC, DIN increased from 0.42 to 15.76 µM between 20 and 30 m, across the density transition. Both retained samples represent the nutrient-rich lower layer, which limits comparisons with the depleted surface water.
+At **SC**, nutrient concentrations generally increased progressively with depth, whereas at **NC**, a sharp transition occurred between 20 and 30 m. Surface waters at NC were almost entirely depleted of dissolved inorganic nitrogen, despite measurable phosphate and silicate concentrations, suggesting potential nitrogen limitation following previous phytoplankton production. The nutricline occurred within the same depth interval as the subsurface oxygen maximum, potentially reflecting earlier or recent subsurface primary production.
+
+Below the pycnocline, elevated ammonium, phosphate and silicate concentrations coincided with reduced oxygen saturation, consistent with organic matter remineralisation and restricted vertical mixing, although differences in water mass origin may also contribute. Nutrient concentrations were remarkably similar between the two retained metatranscriptomic sampling depths at NC.
 
 # Suspended particulate organic matter
 
@@ -250,13 +311,9 @@ profile_plot(c(poc = "POC (µmol C/L)", pon = "PON (µmol N/L)",
   "particles", c(cn_molar = 106/16, cp_molar = 106, np_molar = 16))
 ```
 
-**Particle concentrations.** At SC, POC more than doubled from 7.73 to 17.13 µmol C/L between 30 and 45 m, while chlorophyll fluorescence fell from 0.48 to 0.20 µg/L. The deepest sample also had the highest PON and POP of the nine observations. Sinking material and sediment resuspension are both plausible contributors.
+Particulate organic matter concentrations varied little with depth at NB but increased markedly towards the seabed at **SC** and **NC**. At **NC**, elevated surface C:N and C:P ratios were consistent with carbon-rich organic matter under nutrient-depleted conditions, while lower C:P and N:P ratios below the pycnocline indicated relative phosphorus enrichment.
 
-**Elemental composition.** From 30 m to the deepest sample, C:N increased at SC and NC but decreased at NB. The high surface C:P at NC (153) coincided with the lowest POP concentration (0.041 µmol P/L). No surface RNA sample is available to test a corresponding transcriptional response there.
-
-**Stable isotopes.** At SC, δ¹³C increased from −28.54‰ at the surface to −24.08‰ near the bottom. The lowest δ¹⁵N occurred at 30 m (3.16‰). NB δ¹³C varied by only 0.32‰. These profiles, also reported in the first manuscript, are consistent with differences in particle sources or processing history but cannot distinguish between them.
-
-The SC contrast between high near-bottom POC and low fluorescence provides a starting point for the second manuscript. Do transcripts associated with organic substrate uptake and degradation also increase towards the seabed?
+Particulate δ¹³C values varied considerably between stations at the surface but converged near the seabed, suggesting more comparable carbon sources or production conditions. At **NC**, POC concentrations and C:N ratios increased between 30 and 37 m despite relatively homogeneous hydrographic and dissolved nutrient conditions.
 
 # Relationships between environmental variables
 
@@ -416,6 +473,8 @@ Environmental conditions were relatively homogeneous throughout NB and between t
 
 SC_B exhibited the highest particulate organic matter concentrations despite the lowest chlorophyll fluorescence, potentially reflecting sinking or resuspended material. Interestingly, all three 30 m samples showed similar particulate C:N ratios (7.16–7.46) despite contrasting hydrographic conditions.
 
-# Implications for metatranscriptomic exploration
+**Implications for the metatranscriptomic analysis**
 
-We will first compare SC_B with SC_M for changes in transcripts associated with organic matter degradation and substrate uptake. The same comparison at NB and NC will help assess whether these changes recur near the seabed. Across the three 30 m samples, we will examine which taxa contribute to shared functions.
+The environmental profiles highlight several factors to consider when exploring microbial transcription, including water column stratification, nutrient availability, and the quantity and composition of particulate organic matter. Differences in sampling time and the contrasting hydrographic conditions encountered at equivalent depths should also be considered when interpreting transcriptional patterns.
+
+These observations provide the environmental context for the [exploration of microbial transcription](Metatranscriptomic_exploration.qmd).

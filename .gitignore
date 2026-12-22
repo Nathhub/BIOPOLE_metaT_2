@@ -7,3 +7,5 @@
 _freeze/
 .ggOceanMaps_data/
 data/
+/.quarto/
+**/*.quarto_ipynb

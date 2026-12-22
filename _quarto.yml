@@ -4,6 +4,7 @@ project:
   render:
     - Environmental_characterisation.qmd
     - Metatranscriptomic_exploration.qmd
+    - Manuscript_introduction.qmd
 
 website:
   title: "BIOPOLE – Chukchi Sea"
@@ -14,6 +15,8 @@ website:
         href: Environmental_characterisation.qmd
       - text: "Metatranscriptomic exploration"
         href: Metatranscriptomic_exploration.qmd
+      - text: "Manuscript introduction"
+        href: Manuscript_introduction.qmd
     right:
       - icon: github
         href: https://github.com/Nathhub/BIOPOLE_metaT_2

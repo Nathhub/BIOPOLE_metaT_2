@@ -104,6 +104,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -131,6 +160,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link active" href="./Metatranscriptomic_exploration.html" aria-current="page"> 
 <span class="menu-text">Metatranscriptomic exploration</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./Manuscript_introduction.html"> 
+<span class="menu-text">Manuscript introduction</span></a>
   </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
@@ -160,6 +193,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#bioinformatics-workflow" id="toc-bioinformatics-workflow" class="nav-link" data-scroll-target="#bioinformatics-workflow"><span class="header-section-number">3</span> Bioinformatics workflow</a></li>
   <li><a href="#data-preparation-and-annotation-coverage" id="toc-data-preparation-and-annotation-coverage" class="nav-link" data-scroll-target="#data-preparation-and-annotation-coverage"><span class="header-section-number">4</span> Data preparation and annotation coverage</a></li>
   <li><a href="#distribution-of-transcript-coverage" id="toc-distribution-of-transcript-coverage" class="nav-link" data-scroll-target="#distribution-of-transcript-coverage"><span class="header-section-number">5</span> Distribution of transcript coverage</a></li>
+  <li><a href="#normalisation-of-transcript-coverage" id="toc-normalisation-of-transcript-coverage" class="nav-link" data-scroll-target="#normalisation-of-transcript-coverage"><span class="header-section-number">6</span> Normalisation of transcript coverage</a></li>
+  <li><a href="#taxonomic-composition-of-community-transcription" id="toc-taxonomic-composition-of-community-transcription" class="nav-link" data-scroll-target="#taxonomic-composition-of-community-transcription"><span class="header-section-number">7</span> Taxonomic composition of community transcription</a></li>
+  <li><a href="#functional-composition-and-differentiation-of-microbial-communities" id="toc-functional-composition-and-differentiation-of-microbial-communities" class="nav-link" data-scroll-target="#functional-composition-and-differentiation-of-microbial-communities"><span class="header-section-number">8</span> Functional composition and differentiation of microbial communities</a></li>
+  <li><a href="#organic-matter-degradation-across-the-shelf" id="toc-organic-matter-degradation-across-the-shelf" class="nav-link" data-scroll-target="#organic-matter-degradation-across-the-shelf"><span class="header-section-number">9</span> Organic matter degradation across the shelf</a>
+  <ul class="collapse">
+  <li><a href="#accounting-for-background-transcriptional-patterns" id="toc-accounting-for-background-transcriptional-patterns" class="nav-link" data-scroll-target="#accounting-for-background-transcriptional-patterns"><span class="header-section-number">9.1</span> Accounting for background transcriptional patterns</a></li>
+  <li><a href="#polysaccharide-degradation" id="toc-polysaccharide-degradation" class="nav-link" data-scroll-target="#polysaccharide-degradation"><span class="header-section-number">9.2</span> Polysaccharide degradation</a></li>
+  <li><a href="#taxonomic-contributions-and-ecological-implications" id="toc-taxonomic-contributions-and-ecological-implications" class="nav-link" data-scroll-target="#taxonomic-contributions-and-ecological-implications"><span class="header-section-number">9.3</span> Taxonomic contributions and ecological implications</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -187,8 +229,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="context-and-objectives" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Context and objectives</h1>
-<p>The first BIOPOLE study used metatranscriptomics alongside ¹⁵N incubations to investigate nitrogen cycling. Here we explore the wider range of microbial functions expressed across the northern Bering (NB), southern Chukchi (SC) and northern Chukchi (NC) shelves.</p>
-<p>The <a href="./index.html">environmental profiles</a> show contrasting water-column structure and particulate organic matter concentrations. Before comparing transcription across these environments, we ask how much of the recovered signal we can assign to functions and taxa, and how much we would lose by filtering low-coverage genes.</p>
+<p>The <a href="./index.html">environmental profiles</a> revealed contrasting hydrographic and biogeochemical conditions across the three stations. While the northern Bering Strait exhibited a relatively homogeneous water column, the two Chukchi Sea stations showed stronger vertical stratification, with pronounced gradients in temperature, salinity, dissolved oxygen and nutrient concentrations. Differences in chlorophyll fluorescence and particulate organic matter concentrations further highlighted spatial and vertical variability in the distribution of organic material.</p>
+<p>We now aim to explore how these environmental differences are reflected in microbial transcription across the eight metatranscriptomes.We adopt an exploratory, data-driven approach to identify the microbial functions that vary most across stations and depths, without restricting the analysis to predefined metabolic pathways. By examining patterns of co-expression, their associations with environmental variables and the taxonomic groups contributing to them, we aim to identify ecological processes of interest and generate hypotheses for further investigation.</p>
 </section>
 <section id="sample-processing-and-sequencing" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Sample processing and sequencing</h1>
@@ -198,9 +240,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>Show inputs and sample checks</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>station_files <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">file.path</span>(<span class="st">"data"</span>, <span class="fu">paste0</span>(<span class="st">"St"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="st">"_gene_coverage_annotations.tsv"</span>)),</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">paste0</span>(<span class="st">"St"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>))</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>tax_file <span class="ot">&lt;-</span> <span class="st">"data/taxonomy_all.rds"</span></span>
@@ -345,6 +387,194 @@ Table&nbsp;1: CGR sequencing yield in millions of read pairs. Retention uses the
 <section id="bioinformatics-workflow" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Bioinformatics workflow</h1>
 <p>SortMeRNA 4.3 screened trimmed reads against the sensitive Rfam seed database. Non-rRNA reads were co-assembled <strong>separately for each station</strong> using MEGAHIT in meta-sensitive mode, retaining contigs ≥500 bp. Bowtie2 mapped each sample back to its station assembly. Samtools sorted and indexed the mapped reads.</p>
+<details>
+<summary>
+Show read recovery and mapping statistics
+</summary>
+<div class="cell">
+<div id="tbl-read-recovery" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-read-recovery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Read recovery following SortMeRNA filtering and Bowtie2 alignment against station-specific assemblies. Recovery is expressed as the percentage of trimmed read pairs retained after rRNA removal. Mapping efficiency is calculated at the individual read level. M denotes millions.
+</figcaption>
+<div aria-describedby="tbl-read-recovery-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 19%">
+<col style="width: 27%">
+<col style="width: 14%">
+<col style="width: 13%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sample</th>
+<th style="text-align: right;">Trimmed pairs (M)</th>
+<th style="text-align: right;">Post-SortMeRNA pairs (M)</th>
+<th style="text-align: right;">Recovery (%)</th>
+<th style="text-align: right;">Mapping (%)</th>
+<th style="text-align: right;">Mapped reads (M)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NB_S</td>
+<td style="text-align: right;">418.30</td>
+<td style="text-align: right;">283.07</td>
+<td style="text-align: right;">67.67</td>
+<td style="text-align: right;">77.80</td>
+<td style="text-align: right;">440.44</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NB_M</td>
+<td style="text-align: right;">557.67</td>
+<td style="text-align: right;">505.39</td>
+<td style="text-align: right;">90.63</td>
+<td style="text-align: right;">90.82</td>
+<td style="text-align: right;">917.95</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NB_B</td>
+<td style="text-align: right;">611.42</td>
+<td style="text-align: right;">557.32</td>
+<td style="text-align: right;">91.15</td>
+<td style="text-align: right;">85.29</td>
+<td style="text-align: right;">950.65</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SC_S</td>
+<td style="text-align: right;">524.35</td>
+<td style="text-align: right;">486.75</td>
+<td style="text-align: right;">92.83</td>
+<td style="text-align: right;">88.59</td>
+<td style="text-align: right;">862.39</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SC_M</td>
+<td style="text-align: right;">524.19</td>
+<td style="text-align: right;">418.94</td>
+<td style="text-align: right;">79.92</td>
+<td style="text-align: right;">85.21</td>
+<td style="text-align: right;">713.95</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SC_B</td>
+<td style="text-align: right;">569.59</td>
+<td style="text-align: right;">492.51</td>
+<td style="text-align: right;">86.47</td>
+<td style="text-align: right;">78.97</td>
+<td style="text-align: right;">777.88</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NC_M</td>
+<td style="text-align: right;">238.67</td>
+<td style="text-align: right;">218.61</td>
+<td style="text-align: right;">91.60</td>
+<td style="text-align: right;">86.24</td>
+<td style="text-align: right;">377.05</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">NC_B</td>
+<td style="text-align: right;">615.94</td>
+<td style="text-align: right;">585.13</td>
+<td style="text-align: right;">95.00</td>
+<td style="text-align: right;">77.75</td>
+<td style="text-align: right;">909.89</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">4,060.13</td>
+<td style="text-align: right;">3,547.71</td>
+<td style="text-align: right;">87.38</td>
+<td style="text-align: right;">83.86</td>
+<td style="text-align: right;">5,950.19</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</details>
+<p>Overall, 87.4% of trimmed read pairs were retained following rRNA removal, of which 83.9% of individual reads mapped to their respective station assemblies. Effective sequencing depth varied approximately 2.5-fold among samples, ranging from 377 million (NC_M) to 951 million (NB_B) mapped reads.</p>
+<details>
+<summary>
+Show MEGAHIT assembly statistics
+</summary>
+<div class="cell">
+<div id="tbl-megahit" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-megahit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Summary statistics of station-specific MEGAHIT co-assemblies. Only contigs ≥500 bp were retained. N50 is the contig length at or above which at least half of the total assembly length is contained.
+</figcaption>
+<div aria-describedby="tbl-megahit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 10%">
+<col style="width: 19%">
+<col style="width: 18%">
+<col style="width: 9%">
+<col style="width: 17%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Station</th>
+<th style="text-align: right;">Samples</th>
+<th style="text-align: right;">Contigs</th>
+<th style="text-align: right;">Total length (Mb)</th>
+<th style="text-align: right;">Mean length (bp)</th>
+<th style="text-align: right;">N50 (bp)</th>
+<th style="text-align: right;">Max length (bp)</th>
+<th style="text-align: right;">GC (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NB (St1)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1,432,902</td>
+<td style="text-align: right;">1,457.5</td>
+<td style="text-align: right;">1,017</td>
+<td style="text-align: right;">1,059</td>
+<td style="text-align: right;">106,426</td>
+<td style="text-align: right;">47.52</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SC (St3)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1,305,393</td>
+<td style="text-align: right;">1,337.7</td>
+<td style="text-align: right;">1,025</td>
+<td style="text-align: right;">1,065</td>
+<td style="text-align: right;">100,905</td>
+<td style="text-align: right;">48.74</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NC (St2)</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,841,480</td>
+<td style="text-align: right;">1,861.2</td>
+<td style="text-align: right;">1,011</td>
+<td style="text-align: right;">1,042</td>
+<td style="text-align: right;">98,464</td>
+<td style="text-align: right;">48.27</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</details>
+<p>Contig length distributions and GC content were comparable across stations. Despite having fewer samples and a lower combined sequencing depth, NC produced the largest assembly, with approximately 1.84 million contigs spanning 1.86 Gb. This may reflect differences in community composition, transcript diversity or expression evenness, although assembly statistics alone cannot distinguish between these factors.</p>
 <p>Anvi’o v8 predicted genes and estimated their mean coverage in each sample. KOfam and NCBI COG annotations link genes to orthologous groups. Kaiju classified predicted proteins against nr_euk to include microbial eukaryotes alongside bacteria, archaea and viruses.</p>
 <details>
 <summary>
@@ -380,11 +610,9 @@ Show representative commands used on the cluster
 <span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="ex">kaiju-addTaxonNames</span> <span class="at">-t</span> <span class="st">"</span><span class="va">$NODES</span><span class="st">"</span> <span class="at">-n</span> <span class="st">"</span><span class="va">$NAMES</span><span class="st">"</span> <span class="at">-i</span> <span class="st">"</span><span class="va">${ST}</span><span class="st">_genes_kaiju.out"</span> <span class="dt">\</span></span>
 <span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> <span class="st">"</span><span class="va">${ST}</span><span class="st">_genes_kaiju_names.out"</span> <span class="at">-r</span> superkingdom,phylum,class,order,family,genus,species</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<p>The three assemblies define different gene catalogues. A zero within an assembly indicates no mapped coverage for that gene in that sample. A gene missing from another assembly may simply have escaped recovery. The current exports do not contain post-SortMeRNA read counts or mapping rates, so we cannot yet compare read recovery across stations.</p>
 </section>
 <section id="data-preparation-and-annotation-coverage" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Data preparation and annotation coverage</h1>
-<p>The analysis uses the three station coverage tables, the Kaiju assignments and the eight-sample environmental table. We check the field count of every record before import because an extra field in the original St2 export displaced its annotations. Each station is processed separately to limit memory use.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show file validation and taxonomy matching</summary>
@@ -446,7 +674,7 @@ Show representative commands used on the cluster
 <span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>A gene is counted as detected when its coverage is positive. We compare the percentage of detected genes carrying annotations with their share of summed mean gene coverage. The latter gives more weight to highly covered genes and is distinct from the percentage of reads mapped.</p>
+<p>The three station-specific assemblies yielded 6.47 million predicted genes. For each gene, the dataset contains its mean coverage across the corresponding samples, functional annotations from KEGG Orthology (KO) and Clusters of Orthologous Groups (COG), and taxonomic assignments from Kaiju, where available. These complementary annotations allow us to investigate both the metabolic functions expressed and the organisms contributing to them.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show gene-level summaries and filtering calculations</summary>
@@ -549,7 +777,7 @@ Show representative commands used on the cluster
 <div id="tbl-assemblies" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-assemblies-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2: Predicted genes by assembly. KO, COG and Kaiju counts overlap. Multi-KO and multi-COG count genes with multiple assignments.
+Table&nbsp;4: Predicted genes by assembly. KO, COG and Kaiju counts overlap. Multi-KO and multi-COG count genes with multiple assignments.
 </figcaption>
 <div aria-describedby="tbl-assemblies-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -609,7 +837,8 @@ Table&nbsp;2: Predicted genes by assembly. KO, COG and Kaiju counts overlap. Mul
 </figure>
 </div>
 </div>
-<p>NC had the most predicted genes despite contributing only two libraries. Differences in assembly fragmentation and recovery could affect these counts. Across the three assemblies, Kaiju matched 2,902,777 of 6,468,969 predicted genes (44.9%).</p>
+<p>NC yielded the largest number of predicted genes despite having only two samples. However, functional annotation success was highest at NB, where 26.9% and 50.3% of predicted genes received KO and COG assignments, respectively. Across all assemblies, 44.9% of predicted genes received a taxonomic assignment.</p>
+<p>To assess how well these annotations capture community transcription, we next examine their contribution to total transcript coverage across the eight samples.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -666,11 +895,11 @@ Figure&nbsp;2: Percentage of coverage with a reported taxonomic label at each ra
 </div>
 </div>
 </div>
-<p>Family labels covered 57.6–64.9% of KO-associated coverage, compared with 45.7–55.2% for genera. Kaiju can report a descriptive label such as “archaeon” in the species field. We therefore assess label availability here and will check taxonomic specificity before attributing functions to individual taxa.</p>
+<p>Taxonomic assignment was consistently higher for KO-annotated genes than for the complete gene set. Across samples, approximately 80% of KO-associated coverage could be attributed to a class, 60–65% to a family and 45–55% to a genus. The apparent increase at species level reflects the inclusion of descriptive labels for incompletely classified organisms. Overall, the relatively consistent annotation rates across samples support comparisons of the taxonomic contributions to metabolic functions, particularly at class and order levels.</p>
 </section>
 <section id="distribution-of-transcript-coverage" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Distribution of transcript coverage</h1>
-<p>A few highly covered genes can dominate community profiles. We examine the distribution of positive gene coverage and the number of genes needed to account for most of the signal before choosing a filtering threshold.</p>
+<p>To assess whether community transcription is dominated by a small subset of genes, we ranked detected genes by decreasing coverage and calculated their cumulative contribution to total coverage.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -679,32 +908,12 @@ Figure&nbsp;2: Percentage of coverage with a reported taxonomic label at each ra
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  d<span class="sc">$</span>layer <span class="ot">&lt;-</span> <span class="fu">factor</span>(meta<span class="sc">$</span>depth_layer[<span class="fu">match</span>(d<span class="sc">$</span>sample, ids)], <span class="at">levels =</span> layer_order)</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  d</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">with_layer</span>(results<span class="sc">$</span>distribution), <span class="fu">aes</span>(mid, pct, <span class="at">colour =</span> station)) <span class="sc">+</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> .<span class="dv">8</span>) <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span>layer, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="st">"Station"</span>, <span class="at">values =</span> cols) <span class="sc">+</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"log10 mean gene coverage"</span>, <span class="at">y =</span> <span class="st">"Detected genes per interval (%)"</span>) <span class="sc">+</span> plot_theme</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output-display">
-<div id="fig-distribution" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="Metatranscriptomic_exploration_files/figure-html/fig-distribution-1.png" class="img-fluid figure-img" width="1800">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Positive gene coverage in equal log10 intervals. Heights give the percentage of detected genes in each interval.
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<div class="cell">
-<details class="code-fold">
-<summary>Show R code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">with_layer</span>(results<span class="sc">$</span>curve), <span class="fu">aes</span>(genes, coverage, <span class="at">colour =</span> station)) <span class="sc">+</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">80</span>, <span class="at">linetype =</span> <span class="dv">2</span>, <span class="at">colour =</span> <span class="st">"grey55"</span>) <span class="sc">+</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> .<span class="dv">8</span>) <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span>layer, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="st">"Station"</span>, <span class="at">values =</span> cols) <span class="sc">+</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Cumulative share of detected genes (%)"</span>, <span class="at">y =</span> <span class="st">"Cumulative coverage (%)"</span>) <span class="sc">+</span> plot_theme</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">with_layer</span>(results<span class="sc">$</span>curve), <span class="fu">aes</span>(genes, coverage, <span class="at">colour =</span> station)) <span class="sc">+</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">80</span>, <span class="at">linetype =</span> <span class="dv">2</span>, <span class="at">colour =</span> <span class="st">"grey55"</span>) <span class="sc">+</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> .<span class="dv">8</span>) <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span>layer, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="st">"Station"</span>, <span class="at">values =</span> cols) <span class="sc">+</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Cumulative share of detected genes (%)"</span>, <span class="at">y =</span> <span class="st">"Cumulative coverage (%)"</span>) <span class="sc">+</span> plot_theme</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-cumulative" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -713,224 +922,744 @@ Figure&nbsp;3: Positive gene coverage in equal log10 intervals. Heights give the
 <img src="Metatranscriptomic_exploration_files/figure-html/fig-cumulative-1.png" class="img-fluid figure-img" width="1800">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cumulative-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Genes ranked from highest to lowest coverage. The dashed line marks 80% of total coverage.
+Figure&nbsp;3: Genes ranked from highest to lowest coverage. The dashed line marks 80% of total coverage.
 </figcaption>
 </figure>
 </div>
 </div>
+</div>
+<p>Transcript coverage was highly uneven across all samples, with only 3.8–20.8% of detected genes accounting for 80% of total coverage. Transcription was most concentrated at NB_M and most evenly distributed at NC_B. Given the limited contribution of low-coverage genes to total coverage, we retained them to preserve potentially informative, less abundant functions.</p>
+</section>
+<section id="normalisation-of-transcript-coverage" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Normalisation of transcript coverage</h1>
+<p>Total gene coverage varied approximately 2.5-fold across samples, making normalisation necessary for comparisons of community transcription.</p>
+<p>Given our interest in whole-community transcription across multiple taxonomic domains, we normalised gene coverage against the total summed gene coverage of each sample, including unannotated genes. This avoids relying on housekeeping genes whose taxonomic representation and expression may vary across communities.</p>
+<p>Normalised values are expressed as coverage per million (CPM):</p>
+<p><span class="math display">\[
+\mathrm{CPM}_{i,s} =
+\frac{C_{i,s}}{\sum_{j=1}^{n} C_{j,s}} \times 10^6
+\]</span></p>
+<p>where <span class="math inline">\(C_{i,s}\)</span> is the mean coverage of gene <span class="math inline">\(i\)</span> in sample <span class="math inline">\(s\)</span>, and <span class="math inline">\(n\)</span> is the total number of predicted genes in the corresponding assembly.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Normalise gene coverage and save station-specific datasets</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"data/normalised"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>norm_files <span class="ot">&lt;-</span> <span class="fu">setNames</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(<span class="st">"data/normalised"</span>, <span class="fu">paste0</span>(<span class="fu">names</span>(station_files), <span class="st">"_normalised.rds"</span>)),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(station_files)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (st <span class="cf">in</span> <span class="fu">names</span>(station_files)) {</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(norm_files[[st]])) {</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">read_station</span>(st)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    samples <span class="ot">&lt;-</span> meta<span class="sc">$</span>sample[meta<span class="sc">$</span>assembly <span class="sc">==</span> st]</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    totals <span class="ot">&lt;-</span> <span class="fu">colSums</span>(g[samples])</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (s <span class="cf">in</span> samples) {</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>      g[[s]] <span class="ot">&lt;-</span> g[[s]] <span class="sc">/</span> totals[s] <span class="sc">*</span> <span class="fl">1e6</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(<span class="fu">colSums</span>(g[samples]) <span class="sc">-</span> <span class="fl">1e6</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>))</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">saveRDS</span>(g, norm_files[[st]])</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rm</span>(g)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">invisible</span>(<span class="fu">gc</span>())</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Normalised coverage represents the relative contribution of each gene to community transcription. Differences between samples therefore reflect changes in relative transcript representation rather than absolute transcription rates.</p>
+</section>
+<section id="taxonomic-composition-of-community-transcription" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Taxonomic composition of community transcription</h1>
+<p>To identify the microbial groups contributing to community transcription and investigate their spatial distribution, normalised gene coverage was aggregated across taxonomic ranks using Kaiju assignments. Contributions are expressed as percentages of total community transcript coverage, including unclassified genes.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Aggregate normalised transcript coverage by taxonomic rank</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>tx <span class="ot">&lt;-</span> <span class="fu">read_tax</span>()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>tax_ranks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"superkingdom"</span>, <span class="st">"class"</span>, <span class="st">"family"</span>, <span class="st">"genus"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>clean_tax <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">trimws</span>(<span class="fu">as.character</span>(x))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  x[<span class="fu">is.na</span>(x) <span class="sc">|</span> <span class="fu">tolower</span>(x) <span class="sc">%in%</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"na"</span>, <span class="st">"unknown"</span>, <span class="st">"unclassified"</span>, <span class="st">"unassigned"</span>)] <span class="ot">&lt;-</span> <span class="st">"Unclassified"</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  x</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>tax_coverage <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">names</span>(norm_files), <span class="cf">function</span>(st) {</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(norm_files[[st]])</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> tx[tx<span class="sc">$</span>assembly <span class="sc">==</span> st, ]</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(a<span class="sc">$</span>gene_callers_id))</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  ix <span class="ot">&lt;-</span> <span class="fu">match</span>(g<span class="sc">$</span>gene_callers_id, a<span class="sc">$</span>gene_callers_id)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  samples <span class="ot">&lt;-</span> meta<span class="sc">$</span>sample[meta<span class="sc">$</span>assembly <span class="sc">==</span> st]</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  taxonomy <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(a[ix, tax_ranks]) <span class="sc">%&gt;%</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), clean_tax))</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(taxonomy, g[samples]) <span class="sc">%&gt;%</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(tax_ranks))) <span class="sc">%&gt;%</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(samples), sum), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(<span class="fu">all_of</span>(samples), <span class="at">names_to =</span> <span class="st">"sample"</span>, <span class="at">values_to =</span> <span class="st">"CPM"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">sample =</span> meta<span class="sc">$</span>sample_alias[<span class="fu">match</span>(sample, meta<span class="sc">$</span>sample)],</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>           <span class="at">sample =</span> <span class="fu">factor</span>(sample, <span class="at">levels =</span> ids),</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">pct =</span> CPM <span class="sc">/</span> <span class="fl">1e4</span>)</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(tx)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">gc</span>())</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>domain_df <span class="ot">&lt;-</span> tax_coverage <span class="sc">%&gt;%</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sample, <span class="at">domain =</span> superkingdom) <span class="sc">%&gt;%</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">pct =</span> <span class="fu">sum</span>(pct), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(<span class="fu">tapply</span>(domain_df<span class="sc">$</span>pct, domain_df<span class="sc">$</span>sample, sum) <span class="sc">-</span> <span class="dv">100</span>) <span class="sc">&lt;</span> <span class="fl">1e-6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> results<span class="sc">$</span>summary</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">Sample =</span> s<span class="sc">$</span>sample, <span class="fu">lapply</span>(s[<span class="fu">c</span>(<span class="st">"detected"</span>,<span class="st">"kos"</span>,<span class="st">"n50"</span>,<span class="st">"n80"</span>,<span class="st">"n95"</span>)], fmt),</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">KO =</span> <span class="fu">round</span>(s<span class="sc">$</span>multi_ko_pct, <span class="dv">2</span>), <span class="at">COG =</span> <span class="fu">round</span>(s<span class="sc">$</span>multi_cog_pct, <span class="dv">2</span>)),</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Sample"</span>,<span class="st">"Genes"</span>,<span class="st">"KOs"</span>,<span class="st">"50%"</span>,<span class="st">"80%"</span>,<span class="st">"95%"</span>,<span class="st">"Multi-KO (%)"</span>,<span class="st">"Multi-COG (%)"</span>),</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>share80 <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> s<span class="sc">$</span>n80 <span class="sc">/</span> s<span class="sc">$</span>detected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(domain_df, <span class="fu">aes</span>(sample, pct, <span class="at">fill =</span> domain)) <span class="sc">+</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bacteria"</span> <span class="ot">=</span> <span class="st">"#2878B5"</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Archaea"</span> <span class="ot">=</span> <span class="st">"#E67E22"</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Eukaryota"</span> <span class="ot">=</span> <span class="st">"#269E75"</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Viruses"</span> <span class="ot">=</span> <span class="st">"#9467BD"</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Unclassified"</span> <span class="ot">=</span> <span class="st">"#D9D9D9"</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.02</span>))) <span class="sc">+</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Relative transcript coverage (%)"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"top"</span>,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">45</span>, <span class="at">hjust =</span> <span class="dv">1</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="tbl-dominance" class="cell quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dominance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;3: Numbers of genes contributing 50%, 80% and 95% of coverage. The final two columns give the percentage of total coverage from genes with multiple KO or COG assignments.
-</figcaption>
-<div aria-describedby="tbl-dominance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 9%">
-<col style="width: 13%">
-<col style="width: 9%">
-<col style="width: 9%">
-<col style="width: 10%">
-<col style="width: 13%">
-<col style="width: 17%">
-<col style="width: 18%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Sample</th>
-<th style="text-align: left;">Genes</th>
-<th style="text-align: left;">KOs</th>
-<th style="text-align: left;">50%</th>
-<th style="text-align: left;">80%</th>
-<th style="text-align: left;">95%</th>
-<th style="text-align: right;">Multi-KO (%)</th>
-<th style="text-align: right;">Multi-COG (%)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">NB_S</td>
-<td style="text-align: left;">1,335,535</td>
-<td style="text-align: left;">10,318</td>
-<td style="text-align: left;">7,834</td>
-<td style="text-align: left;">195,385</td>
-<td style="text-align: left;">704,287</td>
-<td style="text-align: right;">0.58</td>
-<td style="text-align: right;">1.24</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">NB_M</td>
-<td style="text-align: left;">1,771,490</td>
-<td style="text-align: left;">10,532</td>
-<td style="text-align: left;">3,007</td>
-<td style="text-align: left;">67,371</td>
-<td style="text-align: left;">612,866</td>
-<td style="text-align: right;">0.48</td>
-<td style="text-align: right;">1.02</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">NB_B</td>
-<td style="text-align: left;">1,983,976</td>
-<td style="text-align: left;">10,767</td>
-<td style="text-align: left;">9,949</td>
-<td style="text-align: left;">204,842</td>
-<td style="text-align: left;">1,001,515</td>
-<td style="text-align: right;">0.63</td>
-<td style="text-align: right;">1.38</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">SC_S</td>
-<td style="text-align: left;">949,007</td>
-<td style="text-align: left;">8,851</td>
-<td style="text-align: left;">6,693</td>
-<td style="text-align: left;">86,034</td>
-<td style="text-align: left;">392,341</td>
-<td style="text-align: right;">1.04</td>
-<td style="text-align: right;">1.33</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">SC_M</td>
-<td style="text-align: left;">1,106,864</td>
-<td style="text-align: left;">9,809</td>
-<td style="text-align: left;">4,644</td>
-<td style="text-align: left;">89,232</td>
-<td style="text-align: left;">463,870</td>
-<td style="text-align: right;">0.57</td>
-<td style="text-align: right;">1.07</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">SC_B</td>
-<td style="text-align: left;">1,677,263</td>
-<td style="text-align: left;">10,835</td>
-<td style="text-align: left;">27,135</td>
-<td style="text-align: left;">308,239</td>
-<td style="text-align: left;">976,964</td>
-<td style="text-align: right;">0.71</td>
-<td style="text-align: right;">1.77</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">NC_M</td>
-<td style="text-align: left;">716,839</td>
-<td style="text-align: left;">8,568</td>
-<td style="text-align: left;">6,058</td>
-<td style="text-align: left;">89,622</td>
-<td style="text-align: left;">336,485</td>
-<td style="text-align: right;">0.50</td>
-<td style="text-align: right;">1.30</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">NC_B</td>
-<td style="text-align: left;">2,588,035</td>
-<td style="text-align: left;">10,419</td>
-<td style="text-align: left;">47,907</td>
-<td style="text-align: left;">537,692</td>
-<td style="text-align: left;">1,651,643</td>
-<td style="text-align: right;">0.71</td>
-<td style="text-align: right;">1.65</td>
-</tr>
-</tbody>
-</table>
+<div id="fig-domain" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-domain-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Metatranscriptomic_exploration_files/figure-html/fig-domain-1.png" class="img-fluid figure-img" width="1440">
 </div>
-</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-domain-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Relative contribution of major taxonomic groups to total community transcript coverage across stations and depths.
+</figcaption>
 </figure>
 </div>
 </div>
-<p>The fraction of detected genes accounting for 80% of coverage ranged from 3.8% (NB_M) to 20.8% (NC_B). A smaller fraction indicates that coverage is concentrated in fewer genes. Crediting a gene’s full coverage to every annotation would count multiply assigned genes more than once.</p>
+</div>
+<p>Bacteria accounted for the largest share of classified transcript coverage across all samples (28–52% of total coverage). Archaea consistently reached their highest relative contribution at 30 m across the three stations, while eukaryotes were particularly prominent at NB (19–25%). Between 24% and 37% of transcript coverage remained taxonomically unclassified.</p>
+<p>To investigate the groups underlying these patterns, we examined the dominant families within six classes selected for their contribution to community transcription and their contrasting distributions across samples.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Identify dominant families and investigate diatom genera</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>target_classes <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Alphaproteobacteria"</span>, <span class="st">"Gammaproteobacteria"</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Nitrososphaeria"</span>, <span class="st">"Coscinodiscophyceae"</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Bacillariophyceae"</span>, <span class="st">"Flavobacteriia"</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>family_df <span class="ot">&lt;-</span> tax_coverage <span class="sc">%&gt;%</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(class <span class="sc">%in%</span> target_classes, family <span class="sc">!=</span> <span class="st">"Unclassified"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">tax_class =</span> class, family, sample) <span class="sc">%&gt;%</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">pct =</span> <span class="fu">sum</span>(pct), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(<span class="fu">nesting</span>(tax_class, family), sample, <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">pct =</span> <span class="dv">0</span>))</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>top_families <span class="ot">&lt;-</span> family_df <span class="sc">%&gt;%</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(tax_class, family) <span class="sc">%&gt;%</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_pct =</span> <span class="fu">mean</span>(pct), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(mean_pct <span class="sc">&gt;=</span> <span class="fl">0.1</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(tax_class) <span class="sc">%&gt;%</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(mean_pct, <span class="at">n =</span> <span class="dv">3</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>family_plot <span class="ot">&lt;-</span> family_df <span class="sc">%&gt;%</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(top_families, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"tax_class"</span>, <span class="st">"family"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">tax_class =</span> <span class="fu">factor</span>(tax_class, <span class="at">levels =</span> target_classes),</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> <span class="fu">fct_reorder</span>(family, pct, <span class="at">.fun =</span> mean)</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>diatom_df <span class="ot">&lt;-</span> tax_coverage <span class="sc">%&gt;%</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(family <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Chaetocerotaceae"</span>, <span class="st">"Thalassiosiraceae"</span>,</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"Bacillariaceae"</span>, <span class="st">"Naviculaceae"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(family, genus, sample) <span class="sc">%&gt;%</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">pct =</span> <span class="fu">sum</span>(pct), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(<span class="fu">nesting</span>(family, genus), sample, <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">pct =</span> <span class="dv">0</span>))</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>diatom_table <span class="ot">&lt;-</span> diatom_df <span class="sc">%&gt;%</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> sample, <span class="at">values_from =</span> pct) <span class="sc">%&gt;%</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(family, genus)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>sens <span class="ot">&lt;-</span> results<span class="sc">$</span>sensitivity</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>range_text <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="fu">sprintf</span>(<span class="st">"%.1f (%.1f–%.1f)"</span>, <span class="fu">median</span>(v), <span class="fu">min</span>(v), <span class="fu">max</span>(v))</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>retention <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(cuts, <span class="cf">function</span>(t) {</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> sens[sens<span class="sc">$</span>threshold <span class="sc">==</span> t, ]</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Minimum =</span> <span class="cf">if</span> (t <span class="sc">==</span> <span class="dv">0</span>) <span class="st">"&gt; 0"</span> <span class="cf">else</span> <span class="fu">paste</span>(<span class="st">"≥"</span>, t),</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">Genes =</span> <span class="fu">range_text</span>(d<span class="sc">$</span>genes), <span class="at">Coverage =</span> <span class="fu">range_text</span>(d<span class="sc">$</span>coverage),</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">KOs =</span> <span class="fu">range_text</span>(d<span class="sc">$</span>kos))</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>}))</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(retention, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>trial <span class="ot">&lt;-</span> <span class="fu">subset</span>(sens, threshold <span class="sc">==</span> .<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(family_plot, <span class="fu">aes</span>(sample, family, <span class="at">fill =</span> pct)) <span class="sc">+</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">colour =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, pct),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> pct <span class="sc">&gt;</span> <span class="fu">max</span>(pct) <span class="sc">*</span> <span class="fl">0.5</span>), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"white"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient</span>(<span class="at">low =</span> <span class="st">"#F2F7FA"</span>, <span class="at">high =</span> <span class="st">"#125B82"</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">name =</span> <span class="st">"Coverage (%)"</span>) <span class="sc">+</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(tax_class <span class="sc">~</span> ., <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">space =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.spacing.y =</span> <span class="fu">unit</span>(<span class="fl">0.5</span>, <span class="st">"lines"</span>),</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">45</span>, <span class="at">hjust =</span> <span class="dv">1</span>),</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text.y =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"black"</span>),</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">strip.text.y =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">0</span>, <span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">9</span>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div id="tbl-filter" class="cell quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;4: Effect of applying each minimum coverage to individual genes. Values are median percentages retained across eight samples, with ranges in parentheses.
-</figcaption>
-<div aria-describedby="tbl-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 11%">
-<col style="width: 29%">
-<col style="width: 29%">
-<col style="width: 29%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Minimum</th>
-<th style="text-align: left;">Genes</th>
-<th style="text-align: left;">Coverage</th>
-<th style="text-align: left;">KOs</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">&gt; 0</td>
-<td style="text-align: left;">100.0 (100.0–100.0)</td>
-<td style="text-align: left;">100.0 (100.0–100.0)</td>
-<td style="text-align: left;">100.0 (100.0–100.0)</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">≥ 0.01</td>
-<td style="text-align: left;">100.0 (99.9–100.0)</td>
-<td style="text-align: left;">100.0 (100.0–100.0)</td>
-<td style="text-align: left;">100.0 (99.3–100.0)</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">≥ 0.1</td>
-<td style="text-align: left;">99.6 (98.6–100.0)</td>
-<td style="text-align: left;">100.0 (100.0–100.0)</td>
-<td style="text-align: left;">99.9 (97.8–100.0)</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">≥ 0.5</td>
-<td style="text-align: left;">97.7 (95.7–99.9)</td>
-<td style="text-align: left;">100.0 (100.0–100.0)</td>
-<td style="text-align: left;">99.6 (97.4–100.0)</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">≥ 1</td>
-<td style="text-align: left;">95.8 (93.2–99.8)</td>
-<td style="text-align: left;">100.0 (100.0–100.0)</td>
-<td style="text-align: left;">99.2 (96.9–100.0)</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">≥ 5</td>
-<td style="text-align: left;">82.5 (69.4–94.6)</td>
-<td style="text-align: left;">99.5 (99.0–99.7)</td>
-<td style="text-align: left;">94.8 (88.2–99.6)</td>
-</tr>
-</tbody>
-</table>
+<div id="fig-family" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-family-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Metatranscriptomic_exploration_files/figure-html/fig-family-1.png" class="img-fluid figure-img" width="1800">
 </div>
-</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-family-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Relative contribution of the three most represented families within each selected class, retaining families contributing at least 0.1% of total transcript coverage on average. Values indicate percentages of total community transcript coverage.
+</figcaption>
 </figure>
 </div>
 </div>
-<p>A KO is retained if at least one gene carrying it passes the threshold. At a minimum coverage of 0.1, the median loss is 0% of summed coverage and 0.07% of detected KOs. A small loss of total coverage can still remove uncommon functions. All positive observations remain available for the next stage, when we will compare normalisation approaches.</p>
+</div>
+<p><em>Candidatus</em> Pelagibacteraceae contributed substantially to transcription across all samples (5–14%). The recurrent mid-water enrichment of archaea was largely associated with Nitrosopumilaceae, consistent with the elevated expression of ammonia oxidation genes at these depths reported in the first manuscript.</p>
+<p>Diatom transcription revealed a clear regional contrast. Chaetocerotaceae and Thalassiosiraceae, predominantly represented by <em>Chaetoceros</em> and <em>Thalassiosira</em>, were particularly prominent throughout the relatively homogeneous NB water column. Conversely, Bacillariaceae, primarily represented by <em>Cylindrotheca</em> and <em>Nitzschia</em>, contributed more strongly at NC and in the bottom waters of SC.</p>
+<p>At SC, the relative contribution of <em>Cylindrotheca</em> increased approximately 51-fold between 30 and 45 m, coinciding with increased contributions from Flavobacteriaceae and Cryomorphaceae. These changes occurred alongside the highest particulate organic matter concentrations and lowest chlorophyll fluorescence observed across the eight samples.</p>
+<p>The contrasting taxonomic profiles raise the question of whether these differences are accompanied by shifts in metabolic functions, particularly those associated with organic matter degradation and nutrient acquisition.</p>
+</section>
+<section id="functional-composition-and-differentiation-of-microbial-communities" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Functional composition and differentiation of microbial communities</h1>
+<p>To investigate how microbial functions vary across stations and depths, normalised gene coverage was aggregated by KEGG Orthology (KO) identifier. Coverage was divided equally among distinct KO assignments for genes with multiple annotations to avoid double counting. Broad functional categories were subsequently characterised using the KEGG BRITE hierarchy.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Import KO profiles and aggregate KEGG functional categories</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>ko_mat <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/normalised/ko_mat.rds"</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>ko_lookup <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/ko_lookup.rds"</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>ko_mat <span class="ot">&lt;-</span> ko_mat[, ids, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyDuplicated</span>(<span class="fu">rownames</span>(ko_mat)), <span class="fu">all</span>(<span class="fu">colSums</span>(ko_mat) <span class="sc">&gt;</span> <span class="dv">0</span>))</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>brite_file <span class="ot">&lt;-</span> <span class="st">"data/brite_kegg.rds"</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(brite_file)) {</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  brite_lookup <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(station_files, <span class="cf">function</span>(file) {</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_tsv</span>(file,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">col_types =</span> <span class="fu">cols_only</span>(</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">KO_ID =</span> <span class="fu">col_character</span>(),</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>        <span class="at">KEGG_BRITE =</span> <span class="fu">col_character</span>()</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>      ), <span class="at">progress =</span> <span class="cn">FALSE</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">str_detect</span>(KO_ID, <span class="st">"^K[0-9]{5}$"</span>),</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>             <span class="sc">!</span><span class="fu">is.na</span>(KEGG_BRITE)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">distinct</span>()</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  }) <span class="sc">%&gt;%</span> <span class="fu">distinct</span>()</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  brite_split <span class="ot">&lt;-</span> brite_lookup <span class="sc">%&gt;%</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">hierarchy =</span> <span class="fu">str_extract</span>(KEGG_BRITE, <span class="st">"^[^:]+"</span>),</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">description =</span> <span class="fu">str_remove</span>(KEGG_BRITE, <span class="st">"^[^:]+:"</span>)</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(KO_ID, hierarchy, description)</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="fu">all</span>(</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_count</span>(brite_split<span class="sc">$</span>hierarchy, <span class="fu">fixed</span>(<span class="st">"!!!"</span>)) <span class="sc">==</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_count</span>(brite_split<span class="sc">$</span>description, <span class="fu">fixed</span>(<span class="st">"!!!"</span>))</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  brite_kegg <span class="ot">&lt;-</span> brite_split <span class="sc">%&gt;%</span></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">separate_longer_delim</span>(<span class="fu">c</span>(hierarchy, description), <span class="at">delim =</span> <span class="st">"!!!"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(hierarchy <span class="sc">==</span> <span class="st">"ko00001"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">separate</span>(description, <span class="at">into =</span> <span class="fu">c</span>(<span class="st">"root"</span>,<span class="st">"level1"</span>,<span class="st">"level2"</span>,<span class="st">"level3"</span>),</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>             <span class="at">sep =</span> <span class="st">"&gt;&gt;&gt;"</span>, <span class="at">extra =</span> <span class="st">"merge"</span>, <span class="at">fill =</span> <span class="st">"right"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>      <span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">"level"</span>), <span class="sc">~</span><span class="fu">str_remove</span>(.x, <span class="st">"^</span><span class="sc">\\</span><span class="st">d+</span><span class="sc">\\</span><span class="st">s+"</span>)),</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">level3 =</span> <span class="fu">str_remove</span>(level3, <span class="st">"</span><span class="sc">\\</span><span class="st">s*</span><span class="sc">\\</span><span class="st">[PATH:.*</span><span class="sc">\\</span><span class="st">]$"</span>)</span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(KO_ID, level1, level2, level3) <span class="sc">%&gt;%</span></span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">distinct</span>()</span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">saveRDS</span>(brite_kegg, brite_file)</span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a>brite_kegg <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(brite_file)</span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>brite_l2 <span class="ot">&lt;-</span> brite_kegg <span class="sc">%&gt;%</span></span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(level2)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(KO_ID, level1, level2) <span class="sc">%&gt;%</span></span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_count</span>(KO_ID, <span class="at">name =</span> <span class="st">"n_categories"</span>)</span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a>brite_coverage <span class="ot">&lt;-</span> ko_mat <span class="sc">%&gt;%</span></span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb15-49"><a href="#cb15-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="st">"KO_ID"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-50"><a href="#cb15-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(brite_l2, <span class="at">by =</span> <span class="st">"KO_ID"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-51"><a href="#cb15-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(ids), <span class="sc">~</span>.x <span class="sc">/</span> n_categories)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-52"><a href="#cb15-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(level1, level2) <span class="sc">%&gt;%</span></span>
+<span id="cb15-53"><a href="#cb15-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(ids), sum), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-54"><a href="#cb15-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">all_of</span>(ids), <span class="at">names_to =</span> <span class="st">"sample"</span>, <span class="at">values_to =</span> <span class="st">"CPM"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-55"><a href="#cb15-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sample =</span> <span class="fu">factor</span>(sample, <span class="at">levels =</span> ids), <span class="at">pct =</span> CPM <span class="sc">/</span> <span class="fl">1e4</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-56"><a href="#cb15-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sample) <span class="sc">%&gt;%</span></span>
+<span id="cb15-57"><a href="#cb15-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pct_relative =</span> <span class="dv">100</span> <span class="sc">*</span> CPM <span class="sc">/</span> <span class="fu">sum</span>(CPM)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-58"><a href="#cb15-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb15-59"><a href="#cb15-59" aria-hidden="true" tabindex="-1"></a>brite_summary <span class="ot">&lt;-</span> brite_coverage <span class="sc">%&gt;%</span></span>
+<span id="cb15-60"><a href="#cb15-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(level1, level2) <span class="sc">%&gt;%</span></span>
+<span id="cb15-61"><a href="#cb15-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_pct =</span> <span class="fu">mean</span>(pct), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-62"><a href="#cb15-62" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(mean_pct))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Energy metabolism and translation dominated the annotated functional profiles, together accounting for approximately 17% of total community transcript coverage. Photosynthesis, carbon fixation and substrate transport were particularly well represented. Across all three stations, bottom samples exhibited greater relative contributions from amino acid and glycan metabolism, cell motility, and transport and catabolism than their mid-water counterparts. These patterns persisted when coverage was expressed relative to the fraction represented in the KEGG hierarchy.</p>
+<p>To examine community-wide functional differentiation without restricting the analysis to predefined metabolic pathways, we performed a principal component analysis (PCA) of Hellinger-transformed KO profiles. This transformation reduces the influence of highly represented functions while accounting for differences in total KO-associated coverage.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Perform PCA and identify the principal functional contributors</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>ko_hellinger <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sweep</span>(ko_mat, <span class="dv">2</span>, <span class="fu">colSums</span>(ko_mat), <span class="st">"/"</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pca_ko <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(<span class="fu">t</span>(ko_hellinger), <span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>variance <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> pca_ko<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> <span class="fu">sum</span>(pca_ko<span class="sc">$</span>sdev<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>pca_scores <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(pca_ko<span class="sc">$</span>x) <span class="sc">%&gt;%</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="st">"sample"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">station =</span> <span class="fu">factor</span>(<span class="fu">str_sub</span>(sample, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>                     <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"NB"</span>, <span class="st">"SC"</span>, <span class="st">"NC"</span>)),</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">depth =</span> <span class="fu">factor</span>(<span class="fu">str_sub</span>(sample, <span class="sc">-</span><span class="dv">1</span>),</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>                   <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"S"</span>, <span class="st">"M"</span>, <span class="st">"B"</span>),</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>                   <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Surface"</span>, <span class="st">"Mid-water"</span>, <span class="st">"Bottom"</span>))</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(station, depth)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>ko_loadings <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(pca_ko<span class="sc">$</span>rotation[, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]) <span class="sc">%&gt;%</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames_to_column</span>(<span class="st">"KO_ID"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ko_lookup, <span class="at">by =</span> <span class="st">"KO_ID"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">KO_function =</span> <span class="fu">coalesce</span>(KO_function, KO_ID),</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">PC1_contribution =</span> <span class="dv">100</span> <span class="sc">*</span> PC1<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">PC2_contribution =</span> <span class="dv">100</span> <span class="sc">*</span> PC2<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">PC3_contribution =</span> <span class="dv">100</span> <span class="sc">*</span> PC3<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Orient axes consistently for interpretation.</span></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (pca_scores<span class="sc">$</span>PC1[pca_scores<span class="sc">$</span>sample <span class="sc">==</span> <span class="st">"NB_S"</span>] <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>  pca_scores<span class="sc">$</span>PC1 <span class="ot">&lt;-</span> <span class="sc">-</span>pca_scores<span class="sc">$</span>PC1</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>  ko_loadings<span class="sc">$</span>PC1 <span class="ot">&lt;-</span> <span class="sc">-</span>ko_loadings<span class="sc">$</span>PC1</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (pca_scores<span class="sc">$</span>PC2[pca_scores<span class="sc">$</span>sample <span class="sc">==</span> <span class="st">"SC_B"</span>] <span class="sc">&lt;</span> <span class="dv">0</span>) {</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>  pca_scores<span class="sc">$</span>PC2 <span class="ot">&lt;-</span> <span class="sc">-</span>pca_scores<span class="sc">$</span>PC2</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>  ko_loadings<span class="sc">$</span>PC2 <span class="ot">&lt;-</span> <span class="sc">-</span>ko_loadings<span class="sc">$</span>PC2</span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>function_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K02703"</span> <span class="ot">=</span> <span class="st">"Photosystem II D1"</span>,</span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K01601"</span> <span class="ot">=</span> <span class="st">"RuBisCO large subunit"</span>,</span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K01602"</span> <span class="ot">=</span> <span class="st">"RuBisCO small subunit"</span>,</span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K02705"</span> <span class="ot">=</span> <span class="st">"Photosystem II CP43"</span>,</span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K11688"</span> <span class="ot">=</span> <span class="st">"TRAP-type transport"</span>,</span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K02002"</span> <span class="ot">=</span> <span class="st">"Betaine/proline transport"</span>,</span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K02704"</span> <span class="ot">=</span> <span class="st">"Photosystem II CP47"</span>,</span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K02108"</span> <span class="ot">=</span> <span class="st">"ATP synthase subunit a"</span>,</span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K04643"</span> <span class="ot">=</span> <span class="st">"Sensory rhodopsin"</span>,</span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K09969"</span> <span class="ot">=</span> <span class="st">"L-amino acid transport"</span>,</span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K07374"</span> <span class="ot">=</span> <span class="st">"Tubulin alpha"</span>,</span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K14393"</span> <span class="ot">=</span> <span class="st">"Cation/acetate symporter"</span>,</span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K07375"</span> <span class="ot">=</span> <span class="st">"Tubulin beta"</span>,</span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>  <span class="st">"K02864"</span> <span class="ot">=</span> <span class="st">"Ribosomal protein L10"</span></span>
+<span id="cb16-48"><a href="#cb16-48" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-49"><a href="#cb16-49" aria-hidden="true" tabindex="-1"></a>loading_plot <span class="ot">&lt;-</span> ko_loadings <span class="sc">%&gt;%</span></span>
+<span id="cb16-50"><a href="#cb16-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(KO_ID, PC1, PC2) <span class="sc">%&gt;%</span></span>
+<span id="cb16-51"><a href="#cb16-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(PC1, PC2), <span class="at">names_to =</span> <span class="st">"axis"</span>, <span class="at">values_to =</span> <span class="st">"loading"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-52"><a href="#cb16-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contribution =</span> <span class="dv">100</span> <span class="sc">*</span> loading<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb16-53"><a href="#cb16-53" aria-hidden="true" tabindex="-1"></a>         <span class="at">direction =</span> <span class="fu">if_else</span>(loading <span class="sc">&gt;</span> <span class="dv">0</span>, <span class="st">"Positive"</span>, <span class="st">"Negative"</span>),</span>
+<span id="cb16-54"><a href="#cb16-54" aria-hidden="true" tabindex="-1"></a>         <span class="at">label =</span> <span class="fu">coalesce</span>(<span class="fu">unname</span>(function_labels[KO_ID]), KO_ID)) <span class="sc">%&gt;%</span></span>
+<span id="cb16-55"><a href="#cb16-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(axis) <span class="sc">%&gt;%</span></span>
+<span id="cb16-56"><a href="#cb16-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(contribution, <span class="at">n =</span> <span class="dv">8</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb16-57"><a href="#cb16-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb16-58"><a href="#cb16-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(axis, contribution) <span class="sc">%&gt;%</span></span>
+<span id="cb16-59"><a href="#cb16-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">key =</span> <span class="fu">paste</span>(axis, label, <span class="at">sep =</span> <span class="st">"_"</span>),</span>
+<span id="cb16-60"><a href="#cb16-60" aria-hidden="true" tabindex="-1"></a>         <span class="at">key =</span> <span class="fu">factor</span>(key, <span class="at">levels =</span> <span class="fu">unique</span>(key)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>p_scores <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(pca_scores, <span class="fu">aes</span>(PC1, PC2, <span class="at">colour =</span> station)) <span class="sc">+</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey80"</span>, <span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey80"</span>, <span class="at">linewidth =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_path</span>(<span class="fu">aes</span>(<span class="at">group =</span> station), <span class="at">linewidth =</span> <span class="fl">0.5</span>, <span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> depth), <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> sample), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">1.2</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> cols) <span class="sc">+</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>, <span class="dv">15</span>)) <span class="sc">+</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fl">0.14</span>)) <span class="sc">+</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fl">0.14</span>)) <span class="sc">+</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">sprintf</span>(<span class="st">"PC1 (%.1f%%)"</span>, variance[<span class="dv">1</span>]),</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">sprintf</span>(<span class="st">"PC2 (%.1f%%)"</span>, variance[<span class="dv">2</span>]),</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="cn">NULL</span>, <span class="at">shape =</span> <span class="cn">NULL</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"bottom"</span>,</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.box =</span> <span class="st">"vertical"</span>,</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.spacing.y =</span> <span class="fu">unit</span>(<span class="dv">0</span>, <span class="st">"pt"</span>),</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.major =</span> <span class="fu">element_line</span>(<span class="at">colour =</span> <span class="st">"grey93"</span>)</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>p_loadings <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(loading_plot, <span class="fu">aes</span>(contribution, key, <span class="at">fill =</span> direction)) <span class="sc">+</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>axis, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> <span class="cf">function</span>(x) <span class="fu">sub</span>(<span class="st">"^PC[12]_"</span>, <span class="st">""</span>, x)) <span class="sc">+</span></span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Negative"</span> <span class="ot">=</span> <span class="st">"#2166AC"</span>,</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"Positive"</span> <span class="ot">=</span> <span class="st">"#B35806"</span>)) <span class="sc">+</span></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Contribution (%)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="st">"Loading"</span>) <span class="sc">+</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"bottom"</span>,</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text.y =</span> <span class="fu">element_text</span>(<span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">size =</span> <span class="dv">9</span>),</span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>)</span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a>(p_scores <span class="sc">|</span> p_loadings) <span class="sc">+</span></span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="fl">1.15</span>, <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_annotation</span>(<span class="at">tag_levels =</span> <span class="st">"A"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-functional-pca" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-functional-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Metatranscriptomic_exploration_files/figure-html/fig-functional-pca-1.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-functional-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Functional differentiation of the eight metatranscriptomes. (A) PCA of Hellinger-transformed KO profiles. Lines connect successive sampling depths within each station. (B) Eight leading KO contributors to each principal component. Bar lengths represent percentage contributions calculated from squared loadings, with colours indicating the direction of association.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The first two principal components explained 71.8% of functional variation. PC1 (44.9%) primarily separated NB from the Chukchi stations, reflecting greater representation of photosynthesis and carbon fixation at NB and substrate acquisition in the Chukchi Sea. Six photosystem II and RuBisCO-associated KOs alone accounted for 32.3% of the contribution to PC1.</p>
+<p>PC2 (26.9%) revealed a consistent shift between mid-water and bottom samples across all three stations, including the relatively homogeneous NB water column. SC_B and NC_B exhibited particularly similar functional profiles along these two axes. TRAP-type transport (K11688) and sensory rhodopsin (K04643) were the strongest individual contributors to PC2, together accounting for 14.3% of its variation.</p>
+<p>To determine whether this pattern reflected changes in community composition, we examined the taxonomic contributions to both functions. <em>Candidatus</em> Pelagibacteraceae accounted for an average of 74% of K11688 and 45% of K04643 coverage, although 48% of the latter remained unclassified at family level. We therefore examined the relative contribution of both functions to total transcription within this family.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Identify taxonomic contributors and calculate within-family transcript proportions</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>target_kos <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"K11688"</span>, <span class="st">"K04643"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>ko_tax_file <span class="ot">&lt;-</span> <span class="st">"data/normalised/ko_tax_pelagi.rds"</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(ko_tax_file)) {</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  tx <span class="ot">&lt;-</span> <span class="fu">read_tax</span>()</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  ko_tax <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(<span class="fu">names</span>(norm_files), <span class="cf">function</span>(st) {</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    g <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(norm_files[[st]])</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    a <span class="ot">&lt;-</span> tx[tx<span class="sc">$</span>assembly <span class="sc">==</span> st, ]</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    samples <span class="ot">&lt;-</span> meta<span class="sc">$</span>sample[meta<span class="sc">$</span>assembly <span class="sc">==</span> st]</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    g <span class="sc">%&gt;%</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">str_detect</span>(KO_ID, <span class="fu">paste</span>(target_kos, <span class="at">collapse =</span> <span class="st">"|"</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(gene_callers_id, KO_ID, <span class="fu">all_of</span>(samples)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">separate_longer_delim</span>(KO_ID, <span class="at">delim =</span> <span class="st">";"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">KO_ID =</span> <span class="fu">str_trim</span>(KO_ID)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">str_detect</span>(KO_ID, <span class="st">"^K[0-9]{5}$"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">distinct</span>(gene_callers_id, KO_ID, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">add_count</span>(gene_callers_id, <span class="at">name =</span> <span class="st">"n_KO"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(KO_ID <span class="sc">%in%</span> target_kos) <span class="sc">%&gt;%</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(samples), <span class="sc">~</span>.x <span class="sc">/</span> n_KO)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">left_join</span>(</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        a <span class="sc">%&gt;%</span> <span class="fu">select</span>(gene_callers_id, superkingdom, phylum,</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>                     class, order, family, genus, species),</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>        <span class="at">by =</span> <span class="st">"gene_callers_id"</span>, <span class="at">relationship =</span> <span class="st">"many-to-one"</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>      ) <span class="sc">%&gt;%</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>      <span class="fu">pivot_longer</span>(<span class="fu">all_of</span>(samples), <span class="at">names_to =</span> <span class="st">"sample"</span>,</span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>                   <span class="at">values_to =</span> <span class="st">"CPM"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(</span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>        <span class="at">assembly =</span> st,</span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>        <span class="at">sample =</span> meta<span class="sc">$</span>sample_alias[<span class="fu">match</span>(sample, meta<span class="sc">$</span>sample)],</span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>        <span class="fu">across</span>(superkingdom<span class="sc">:</span>species, clean_tax)</span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">saveRDS</span>(ko_tax, ko_tax_file)</span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rm</span>(tx)</span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(<span class="fu">gc</span>())</span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a>ko_tax <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(ko_tax_file)</span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a>ko_family <span class="ot">&lt;-</span> ko_tax <span class="sc">%&gt;%</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, sample, family) <span class="sc">%&gt;%</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">CPM =</span> <span class="fu">sum</span>(CPM), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, sample) <span class="sc">%&gt;%</span></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pct =</span> <span class="dv">100</span> <span class="sc">*</span> CPM <span class="sc">/</span> <span class="fu">sum</span>(CPM)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(<span class="fu">nesting</span>(KO_ID, family), <span class="at">sample =</span> ids,</span>
+<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">CPM =</span> <span class="dv">0</span>, <span class="at">pct =</span> <span class="dv">0</span>))</span>
+<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a>ko_family_summary <span class="ot">&lt;-</span> ko_family <span class="sc">%&gt;%</span></span>
+<span id="cb18-46"><a href="#cb18-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, family) <span class="sc">%&gt;%</span></span>
+<span id="cb18-47"><a href="#cb18-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_pct =</span> <span class="fu">mean</span>(pct), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-48"><a href="#cb18-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(KO_ID, <span class="fu">desc</span>(mean_pct))</span>
+<span id="cb18-49"><a href="#cb18-49" aria-hidden="true" tabindex="-1"></a>pelagi_total <span class="ot">&lt;-</span> tax_coverage <span class="sc">%&gt;%</span></span>
+<span id="cb18-50"><a href="#cb18-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(family <span class="sc">==</span> <span class="st">"Candidatus Pelagibacteraceae"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-51"><a href="#cb18-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sample) <span class="sc">%&gt;%</span></span>
+<span id="cb18-52"><a href="#cb18-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">total_CPM =</span> <span class="fu">sum</span>(CPM), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb18-53"><a href="#cb18-53" aria-hidden="true" tabindex="-1"></a>pelagi_functions <span class="ot">&lt;-</span> ko_family <span class="sc">%&gt;%</span></span>
+<span id="cb18-54"><a href="#cb18-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(family <span class="sc">==</span> <span class="st">"Candidatus Pelagibacteraceae"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-55"><a href="#cb18-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(pelagi_total, <span class="at">by =</span> <span class="st">"sample"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-56"><a href="#cb18-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb18-57"><a href="#cb18-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">within_family_pct =</span> <span class="dv">100</span> <span class="sc">*</span> CPM <span class="sc">/</span> total_CPM,</span>
+<span id="cb18-58"><a href="#cb18-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">station =</span> <span class="fu">factor</span>(<span class="fu">str_sub</span>(sample, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb18-59"><a href="#cb18-59" aria-hidden="true" tabindex="-1"></a>                     <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"NB"</span>, <span class="st">"SC"</span>, <span class="st">"NC"</span>)),</span>
+<span id="cb18-60"><a href="#cb18-60" aria-hidden="true" tabindex="-1"></a>    <span class="at">layer =</span> <span class="fu">factor</span>(<span class="fu">str_sub</span>(sample, <span class="sc">-</span><span class="dv">1</span>),</span>
+<span id="cb18-61"><a href="#cb18-61" aria-hidden="true" tabindex="-1"></a>                   <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"S"</span>, <span class="st">"M"</span>, <span class="st">"B"</span>),</span>
+<span id="cb18-62"><a href="#cb18-62" aria-hidden="true" tabindex="-1"></a>                   <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Surface"</span>, <span class="st">"Mid-water"</span>, <span class="st">"Bottom"</span>)),</span>
+<span id="cb18-63"><a href="#cb18-63" aria-hidden="true" tabindex="-1"></a>    <span class="at">function_name =</span> <span class="fu">recode</span>(KO_ID,</span>
+<span id="cb18-64"><a href="#cb18-64" aria-hidden="true" tabindex="-1"></a>      <span class="st">"K04643"</span> <span class="ot">=</span> <span class="st">"Rhodopsin (K04643)"</span>,</span>
+<span id="cb18-65"><a href="#cb18-65" aria-hidden="true" tabindex="-1"></a>      <span class="st">"K11688"</span> <span class="ot">=</span> <span class="st">"TRAP-type transport (K11688)"</span>)</span>
+<span id="cb18-66"><a href="#cb18-66" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-67"><a href="#cb18-67" aria-hidden="true" tabindex="-1"></a>pelagi_combined <span class="ot">&lt;-</span> pelagi_functions <span class="sc">%&gt;%</span></span>
+<span id="cb18-68"><a href="#cb18-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sample, layer) <span class="sc">%&gt;%</span></span>
+<span id="cb18-69"><a href="#cb18-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">combined_pct =</span> <span class="fu">sum</span>(within_family_pct), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pelagi_functions,</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(layer, within_family_pct, <span class="at">colour =</span> station,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>           <span class="at">shape =</span> station, <span class="at">group =</span> station)) <span class="sc">+</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>function_name, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> cols) <span class="sc">+</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"NB"</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">"SC"</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">"NC"</span> <span class="ot">=</span> <span class="dv">17</span>)) <span class="sc">+</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="cn">NA</span>),</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.08</span>))) <span class="sc">+</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Within-family transcript coverage (%)"</span>,</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">colour =</span> <span class="cn">NULL</span>, <span class="at">shape =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend.position =</span> <span class="st">"top"</span>,</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">panel.grid.major.x =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">strip.background =</span> <span class="fu">element_rect</span>(<span class="at">fill =</span> <span class="st">"grey95"</span>),</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">10</span>)</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-pelagibacteraceae-functions" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pelagibacteraceae-functions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Metatranscriptomic_exploration_files/figure-html/fig-pelagibacteraceae-functions-1.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pelagibacteraceae-functions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Relative contribution of rhodopsin and TRAP-type transport to total transcript coverage assigned to Candidatus Pelagibacteraceae. Lines connect sampling depths within each station. Mid-water samples were collected at 30 m and bottom samples at 37–45 m.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Both functions consistently declined in relative contribution between mid-water and bottom samples. Rhodopsin showed particularly similar proportions across stations, accounting for 6.7–7.0% of Pelagibacteraceae transcription at 30 m and 4.0–4.5% near the seabed. Together, the two functions accounted for 16.7–18.5% of family-associated transcription at mid-water, compared with 11.5–12.6% in bottom waters.</p>
+<p>These observations suggest that vertical functional differentiation extends beyond changes in the overall contribution of Pelagibacteraceae to community transcription. Whether this reflects physiological responses to environmental conditions, turnover among populations within the family, or a combination of both remains to be established.</p>
+<p><strong>Research note — Vertical differentiation of Pelagibacteraceae transcription</strong></p>
+<p>Context: Follow-up to Section 8 of the metatranscriptomic exploration report. Relevant to Hypothesis 3.</p>
+<p>How we arrived at this question The PCA of Hellinger-transformed KO profiles revealed a consistent functional differentiation between mid-water and bottom samples across all three stations. PC2 explained 26.9% of the total variation, with two functions making the largest individual contributions:</p>
+<ul>
+<li>K11688 — TRAP-type transport: 7.54% of PC2.</li>
+<li>K04643 — Sensory rhodopsin: 6.80% of PC2.</li>
+</ul>
+<p>Taxonomic analysis revealed that Candidatus Pelagibacteraceae (SAR11) accounted for an average of 74.4% and 45.0% of their respective transcript coverage.</p>
+<p>Outstanding research question: If Pelagibacteraceae allocate a smaller proportion of their transcription to these two functions near the seabed, which functions increase in relative importance?</p>
+</section>
+<section id="organic-matter-degradation-across-the-shelf" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Organic matter degradation across the shelf</h1>
+<p>Hypothesis 2 predicts an increase in the relative transcription of genes associated with complex organic matter degradation towards the seabed. This is particularly relevant at SC, where bottom waters exhibited substantially higher concentrations of particulate organic carbon, nitrogen and phosphorus than mid-water samples.</p>
+<p>To investigate this hypothesis, we screened KEGG annotations for enzymes potentially involved in the degradation of polysaccharides, proteins, lipids and organic phosphorus compounds.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Load candidate enzyme annotations</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>enzyme_candidates <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"normalised"</span>, <span class="st">"enzyme_candidates.rds"</span>))</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>enzyme_candidates <span class="sc">%&gt;%</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(substrate, KO_ID) <span class="sc">%&gt;%</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(substrate, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  substrate           n
+  &lt;chr&gt;           &lt;int&gt;
+1 Proteins          221
+2 Lipids            119
+3 Organic_P          64
+4 Polysaccharides    59</code></pre>
+</div>
+<details class="code-fold">
+<summary>Load candidate enzyme annotations</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>poly_candidates <span class="ot">&lt;-</span> enzyme_candidates <span class="sc">%&gt;%</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(substrate <span class="sc">==</span> <span class="st">"Polysaccharides"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(KO_ID, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The initial screening identified 221 protein-, 119 lipid-, 64 organic phosphorus- and 59 polysaccharide-associated KOs. However, several annotations corresponded to intracellular processes, including protein turnover and cellular maintenance, complicating their interpretation as indicators of environmental organic matter degradation. We therefore initially focused on carbohydrate-processing enzymes, for which several annotations provided more explicit information about substrate specificity.</p>
+<section id="accounting-for-background-transcriptional-patterns" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="accounting-for-background-transcriptional-patterns"><span class="header-section-number">9.1</span> Accounting for background transcriptional patterns</h2>
+<p>Before examining individual enzymes, we assessed whether increases in bottom-water transcript coverage were specific to particular functions or reflected a broader pattern across the metatranscriptome. We compared bottom and mid-water samples within each station, retaining KOs detected in all six samples.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show fold-change calculations</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>stations_h2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"NB"</span>, <span class="st">"SC"</span>, <span class="st">"NC"</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>paired_samples <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"NB_M"</span>, <span class="st">"NB_B"</span>, <span class="st">"SC_M"</span>, <span class="st">"SC_B"</span>, <span class="st">"NC_M"</span>, <span class="st">"NC_B"</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>ko_shared <span class="ot">&lt;-</span> ko_mat[<span class="fu">rowSums</span>(ko_mat[, paired_samples] <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">==</span> <span class="dv">6</span>,</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>                    paired_samples, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>ma_df <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(stations_h2, <span class="cf">function</span>(st) {</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  mid <span class="ot">&lt;-</span> ko_shared[, <span class="fu">paste0</span>(st, <span class="st">"_M"</span>)]</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  bottom <span class="ot">&lt;-</span> ko_shared[, <span class="fu">paste0</span>(st, <span class="st">"_B"</span>)]</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">KO_ID =</span> <span class="fu">rownames</span>(ko_shared),</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">station =</span> st,</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">M =</span> mid,</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">B =</span> bottom,</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">abundance =</span> (<span class="fu">log10</span>(mid) <span class="sc">+</span> <span class="fu">log10</span>(bottom)) <span class="sc">/</span> <span class="dv">2</span>,</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">log2FC =</span> <span class="fu">log2</span>(bottom <span class="sc">/</span> mid)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">%&gt;%</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">station =</span> <span class="fu">factor</span>(station, <span class="at">levels =</span> stations_h2))</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>ko_fc <span class="ot">&lt;-</span> ma_df <span class="sc">%&gt;%</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(KO_ID, station, log2FC) <span class="sc">%&gt;%</span></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> station, <span class="at">values_from =</span> log2FC)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>depth_summary <span class="ot">&lt;-</span> ko_fc <span class="sc">%&gt;%</span></span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_KOs =</span> <span class="fu">n</span>(),</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">increased =</span> <span class="fu">sum</span>(NB <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> SC <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NC <span class="sc">&gt;</span> <span class="dv">0</span>),</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">decreased =</span> <span class="fu">sum</span>(NB <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> SC <span class="sc">&lt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> NC <span class="sc">&lt;</span> <span class="dv">0</span>),</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">increased_pct =</span> <span class="dv">100</span> <span class="sc">*</span> increased <span class="sc">/</span> total_KOs,</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">decreased_pct =</span> <span class="dv">100</span> <span class="sc">*</span> decreased <span class="sc">/</span> total_KOs</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ma_df, <span class="fu">aes</span>(abundance, log2FC)) <span class="sc">+</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> station), <span class="at">alpha =</span> <span class="fl">0.18</span>, <span class="at">size =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">formula =</span> y <span class="sc">~</span> x,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>              <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"red"</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>station, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">NB =</span> <span class="st">"#1264A1"</span>, <span class="at">SC =</span> <span class="st">"#C44D17"</span>,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">NC =</span> <span class="st">"#008275"</span>)) <span class="sc">+</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="fl">6.5</span>)) <span class="sc">+</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Mean log10 transcript coverage (CPM)"</span>,</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"log2 fold change (Bottom / Mid-water)"</span>) <span class="sc">+</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>,</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>),</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ko-depth-background" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ko-depth-background-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Metatranscriptomic_exploration_files/figure-html/fig-ko-depth-background-1.png" class="img-fluid figure-img" width="1620">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ko-depth-background-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Relationship between mean transcript coverage and bottom-to-mid-water log₂ fold change for KOs detected across all six samples. Each point represents a KO. Red lines indicate the smoothed relationship between abundance and fold change. The dashed horizontal line indicates equal coverage at both depths.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Of the 7,784 shared KOs, 69.4% exhibited higher relative transcript coverage in bottom waters at all three stations, whereas only 1.4% consistently decreased. Median bottom-to-mid-water fold changes were 1.58, 1.87 and 1.77 at NB, SC and NC, respectively.</p>
+<p>This pattern was strongly abundance-dependent, particularly at SC and NC, where less abundant transcripts exhibited considerably larger fold changes (<a href="#fig-ko-depth-background" class="quarto-xref">Figure&nbsp;8</a>). Consequently, increases in individual functions must be interpreted relative to this background. As coverage was normalised to a constant sample total, these patterns describe changes in transcript composition and cannot establish an absolute increase in transcriptional activity.</p>
+</section>
+<section id="polysaccharide-degradation" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="polysaccharide-degradation"><span class="header-section-number">9.2</span> Polysaccharide degradation</h2>
+<p>To identify carbohydrate-processing functions exhibiting disproportionate increases towards the seabed, we compared each candidate KO with the 200 non-candidate KOs of most similar mean transcript coverage at each station. We retained candidates with a geometric mean coverage of at least 1 CPM within each station’s depth pair, limiting the influence of very low coverage.</p>
+<p>Each candidate was assigned a percentile describing its fold change relative to its abundance-matched background. A percentile of 95 indicates that the candidate exhibited a greater fold change than 95% of comparable KOs.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show abundance-matched comparisons</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>poly_ids <span class="ot">&lt;-</span> poly_candidates<span class="sc">$</span>KO_ID</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>poly_keep <span class="ot">&lt;-</span> ma_df <span class="sc">%&gt;%</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(KO_ID <span class="sc">%in%</span> poly_ids) <span class="sc">%&gt;%</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID) <span class="sc">%&gt;%</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">n</span>() <span class="sc">==</span> <span class="dv">3</span>, <span class="fu">all</span>(abundance <span class="sc">&gt;=</span> <span class="dv">0</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>background <span class="ot">&lt;-</span> ma_df <span class="sc">%&gt;%</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>KO_ID <span class="sc">%in%</span> poly_ids)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>poly_matched <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(stations_h2, <span class="cf">function</span>(st) {</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  target <span class="ot">&lt;-</span> poly_keep <span class="sc">%&gt;%</span> <span class="fu">filter</span>(station <span class="sc">==</span> st)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  reference <span class="ot">&lt;-</span> background <span class="sc">%&gt;%</span> <span class="fu">filter</span>(station <span class="sc">==</span> st)</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>  target <span class="sc">%&gt;%</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">percentile =</span> <span class="fu">map2_dbl</span>(abundance, log2FC, <span class="cf">function</span>(a, fc) {</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>      nearest <span class="ot">&lt;-</span> <span class="fu">order</span>(<span class="fu">abs</span>(reference<span class="sc">$</span>abundance <span class="sc">-</span> a))[<span class="dv">1</span><span class="sc">:</span><span class="dv">200</span>]</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(reference<span class="sc">$</span>log2FC[nearest] <span class="sc">&lt;</span> fc)</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>    }))</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">%&gt;%</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(poly_candidates <span class="sc">%&gt;%</span> <span class="fu">select</span>(KO_ID, KO_function),</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>            <span class="at">by =</span> <span class="st">"KO_ID"</span>)</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>poly_results <span class="ot">&lt;-</span> poly_matched <span class="sc">%&gt;%</span></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, KO_function) <span class="sc">%&gt;%</span></span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">mean_percentile =</span> <span class="fu">mean</span>(percentile),</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">min_percentile =</span> <span class="fu">min</span>(percentile)) <span class="sc">%&gt;%</span></span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(KO_ID, KO_function, station, percentile,</span>
+<span id="cb25-26"><a href="#cb25-26" aria-hidden="true" tabindex="-1"></a>         mean_percentile, min_percentile) <span class="sc">%&gt;%</span></span>
+<span id="cb25-27"><a href="#cb25-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> station, <span class="at">values_from =</span> percentile) <span class="sc">%&gt;%</span></span>
+<span id="cb25-28"><a href="#cb25-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(min_percentile), <span class="fu">desc</span>(mean_percentile))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show R code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>poly_plot <span class="ot">&lt;-</span> poly_matched <span class="sc">%&gt;%</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">KO_ID =</span> <span class="fu">factor</span>(KO_ID, <span class="at">levels =</span> <span class="fu">rev</span>(poly_results<span class="sc">$</span>KO_ID)),</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">enzyme =</span> <span class="fu">str_remove</span>(KO_function, <span class="st">"</span><span class="sc">\\</span><span class="st">s*</span><span class="sc">\\</span><span class="st">[EC:.*$"</span>),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">paste0</span>(enzyme, <span class="st">" ("</span>, KO_ID, <span class="st">")"</span>),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">fct_reorder</span>(label, <span class="fu">as.numeric</span>(KO_ID))</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(poly_plot, <span class="fu">aes</span>(station, label, <span class="at">fill =</span> percentile)) <span class="sc">+</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">colour =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, percentile),</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> <span class="fu">abs</span>(percentile <span class="sc">-</span> <span class="dv">50</span>) <span class="sc">&gt;</span> <span class="dv">30</span>),</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"TRUE"</span> <span class="ot">=</span> <span class="st">"white"</span>, <span class="st">"FALSE"</span> <span class="ot">=</span> <span class="st">"black"</span>),</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>                      <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">low =</span> <span class="st">"#2166AC"</span>, <span class="at">mid =</span> <span class="st">"white"</span>,</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>                       <span class="at">high =</span> <span class="st">"#B35806"</span>, <span class="at">midpoint =</span> <span class="dv">50</span>,</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>                       <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>),</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>                       <span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">75</span>, <span class="dv">100</span>)) <span class="sc">+</span></span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="st">"Percentile"</span>) <span class="sc">+</span></span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid =</span> <span class="fu">element_blank</span>(),</span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text.y =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">9</span>),</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="dv">11</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-poly-enrichment" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-poly-enrichment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="Metatranscriptomic_exploration_files/figure-html/fig-poly-enrichment-1.png" class="img-fluid figure-img" width="1620">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-poly-enrichment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Bottom-to-mid-water fold-change percentiles of candidate carbohydrate-processing enzymes relative to 200 abundance-matched KOs at each station. Orange indicates greater and blue indicates smaller fold changes than the background median. Percentiles are descriptive and do not represent statistical significance.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Of the 18 retained candidates, ten exhibited fold changes above the abundance-matched median at all three stations (<a href="#fig-poly-enrichment" class="quarto-xref">Figure&nbsp;9</a>). Three enzymes showed particularly consistent patterns across the shelf. <strong>α-galactosidase (K07407), α-amylase (K01176) and chitinase (K01183)</strong> ranked above the 80th percentile at every station, suggesting a recurring increase in the relative transcription of functions associated with carbohydrate processing towards the seabed.</p>
+<p>The broadest enrichment occurred at SC, where eight candidates reached or exceeded the 90th percentile, including endo-1,3(4)-β-glucanase (K01180) and glucan 1,3-β-glucosidase (K01210). This coincided with the pronounced accumulation of particulate organic matter at SC_B, providing preliminary support for a relationship between particulate organic matter availability and carbohydrate processing.</p>
+</section>
+<section id="taxonomic-contributions-and-ecological-implications" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="taxonomic-contributions-and-ecological-implications"><span class="header-section-number">9.3</span> Taxonomic contributions and ecological implications</h2>
+<p>To investigate which organisms contributed to these patterns, we linked the candidate KOs to their Kaiju taxonomic assignments and examined both their overall taxonomic composition and the contributions of individual groups to changes in transcript coverage between depths.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show taxonomic contribution calculations</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>poly_tax <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"normalised"</span>, <span class="st">"poly_tax.rds"</span>))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>poly_domain <span class="ot">&lt;-</span> poly_tax <span class="sc">%&gt;%</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(KO_ID <span class="sc">%in%</span> poly_results<span class="sc">$</span>KO_ID) <span class="sc">%&gt;%</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">superkingdom =</span> <span class="fu">replace_na</span>(superkingdom, <span class="st">"Unclassified"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, sample, superkingdom) <span class="sc">%&gt;%</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">CPM =</span> <span class="fu">sum</span>(CPM), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, sample) <span class="sc">%&gt;%</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pct =</span> <span class="dv">100</span> <span class="sc">*</span> CPM <span class="sc">/</span> <span class="fu">sum</span>(CPM)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete</span>(<span class="fu">nesting</span>(KO_ID, sample), superkingdom,</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="fu">list</span>(<span class="at">CPM =</span> <span class="dv">0</span>, <span class="at">pct =</span> <span class="dv">0</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, superkingdom) <span class="sc">%&gt;%</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_pct =</span> <span class="fu">mean</span>(pct), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>poly_change <span class="ot">&lt;-</span> poly_tax <span class="sc">%&gt;%</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(KO_ID <span class="sc">%in%</span> poly_results<span class="sc">$</span>KO_ID,</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>         <span class="fu">str_detect</span>(sample, <span class="st">"_[MB]$"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">station =</span> <span class="fu">str_remove</span>(sample, <span class="st">"_[MB]$"</span>),</span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>         <span class="at">depth =</span> <span class="fu">str_extract</span>(sample, <span class="st">"[MB]$"</span>),</span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>         <span class="at">superkingdom =</span> <span class="fu">replace_na</span>(superkingdom, <span class="st">"Unclassified"</span>),</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">class =</span> <span class="fu">replace_na</span>(class, <span class="st">"Unclassified"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(KO_ID, station, superkingdom, class, depth) <span class="sc">%&gt;%</span></span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">CPM =</span> <span class="fu">sum</span>(CPM), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> depth, <span class="at">values_from =</span> CPM,</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>              <span class="at">values_fill =</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">delta_CPM =</span> B <span class="sc">-</span> M)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Taxonomic contributions varied considerably among enzymes. Eukaryotes accounted for approximately 66% of α-amylase and 85% of glucan 1,3-β-glucosidase transcript coverage, whereas bacteria contributed approximately 66% of β-glucosidase (K05349) and 67% of α-L-fucosidase (K01206) coverage.</p>
+<p>A substantial fraction of the observed enrichment remained taxonomically unresolved. At SC, unclassified transcripts accounted for approximately 85% of the net increase in chitinase coverage and 61% of the increase in α-galactosidase coverage. Among classified transcripts, several bacterial and eukaryotic groups contributed to the observed changes, including Flavobacteriia, Gammaproteobacteria and Dinophyceae.</p>
+<p>Overall, these results provide <strong>preliminary support for Hypothesis 2</strong>, identifying a recurring enrichment of selected carbohydrate-processing functions in bottom waters. However, KEGG annotations alone cannot reliably distinguish extracellular degradation of environmental organic matter from intracellular carbohydrate metabolism. Changes in community composition may also contribute to the observed transcriptional patterns.</p>
+<p>Further investigation will therefore focus on dedicated annotation of carbohydrate-active enzymes (CAZymes) and peptidases, combined with predictions of protein localisation, to better characterise the potential contribution of microbial communities to organic matter degradation across the shelf.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

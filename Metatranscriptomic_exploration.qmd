@@ -4,9 +4,9 @@ title: "Exploring microbial transcription in the northern Bering and Chukchi Sea
 
 # Context and objectives
 
-The first BIOPOLE study used metatranscriptomics alongside ¹⁵N incubations to investigate nitrogen cycling. Here we explore the wider range of microbial functions expressed across the northern Bering (NB), southern Chukchi (SC) and northern Chukchi (NC) shelves.
+The [environmental profiles](Environmental_characterisation.qmd) revealed contrasting hydrographic and biogeochemical conditions across the three stations. While the northern Bering Strait exhibited a relatively homogeneous water column, the two Chukchi Sea stations showed stronger vertical stratification, with pronounced gradients in temperature, salinity, dissolved oxygen and nutrient concentrations. Differences in chlorophyll fluorescence and particulate organic matter concentrations further highlighted spatial and vertical variability in the distribution of organic material.
 
-The [environmental profiles](Environmental_characterisation.qmd) show contrasting water-column structure and particulate organic matter concentrations. Before comparing transcription across these environments, we ask how much of the recovered signal we can assign to functions and taxa, and how much we would lose by filtering low-coverage genes.
+We now aim to explore how these environmental differences are reflected in microbial transcription across the eight metatranscriptomes.We adopt an exploratory, data-driven approach to identify the microbial functions that vary most across stations and depths, without restricting the analysis to predefined metabolic pathways. By examining patterns of co-expression, their associations with environmental variables and the taxonomic groups contributing to them, we aim to identify ecological processes of interest and generate hypotheses for further investigation.
 
 # Sample processing and sequencing
 
@@ -20,9 +20,9 @@ Cutadapt 4.5 removed adapters and low-quality bases. Both mates had to pass the 
 #| label: setup
 #| cache: false
 #| code-summary: "Show inputs and sample checks"
-library(readr)
-library(ggplot2)
+library(tidyverse)
 library(knitr)
+
 station_files <- setNames(file.path("data", paste0("St", 1:3, "_gene_coverage_annotations.tsv")),
                           paste0("St", 1:3))
 tax_file <- "data/taxonomy_all.rds"
@@ -67,6 +67,58 @@ The eight retained samples yielded 238.67–615.94 million trimmed pairs each. L
 
 SortMeRNA 4.3 screened trimmed reads against the sensitive Rfam seed database. Non-rRNA reads were co-assembled **separately for each station** using MEGAHIT in meta-sensitive mode, retaining contigs ≥500 bp. Bowtie2 mapped each sample back to its station assembly. Samtools sorted and indexed the mapped reads.
 
+<details>
+<summary>Show read recovery and mapping statistics</summary>
+
+```{r}
+#| label: tbl-read-recovery
+#| echo: false
+#| tbl-cap: "Read recovery following SortMeRNA filtering and Bowtie2 alignment against station-specific assemblies. Recovery is expressed as the percentage of trimmed read pairs retained after rRNA removal. Mapping efficiency is calculated at the individual read level. M denotes millions."
+recovery <- data.frame(
+  sample = c("NB_S","NB_M","NB_B","SC_S","SC_M","SC_B","NC_M","NC_B","Total"),
+  trimmed = c(418.30,557.67,611.42,524.35,524.19,569.59,238.67,615.94,4060.13),
+  post_sort = c(283.07,505.39,557.32,486.75,418.94,492.51,218.61,585.13,3547.71),
+  recovery = c(67.67,90.63,91.15,92.83,79.92,86.47,91.60,95.00,87.38),
+  mapping = c(77.80,90.82,85.29,88.59,85.21,78.97,86.24,77.75,83.86),
+  mapped = c(440.44,917.95,950.65,862.39,713.95,777.88,377.05,909.89,5950.19)
+)
+kable(recovery, digits = 2,
+      format.args = list(big.mark = ",", nsmall = 2),
+      col.names = c("Sample","Trimmed pairs (M)","Post-SortMeRNA pairs (M)",
+                    "Recovery (%)","Mapping (%)","Mapped reads (M)"))
+```
+
+</details>
+
+Overall, 87.4% of trimmed read pairs were retained following rRNA removal, of which 83.9% of individual reads mapped to their respective station assemblies. Effective sequencing depth varied approximately 2.5-fold among samples, ranging from 377 million (NC_M) to 951 million (NB_B) mapped reads.
+
+<details>
+<summary>Show MEGAHIT assembly statistics</summary>
+
+```{r}
+#| label: tbl-megahit
+#| echo: false
+#| tbl-cap: "Summary statistics of station-specific MEGAHIT co-assemblies. Only contigs ≥500 bp were retained. N50 is the contig length at or above which at least half of the total assembly length is contained."
+megahit <- data.frame(
+  station = c("NB (St1)","SC (St3)","NC (St2)"),
+  samples = c(3,3,2),
+  contigs = c(1432902,1305393,1841480),
+  length_mb = c(1457.5,1337.7,1861.2),
+  mean_bp = c(1017,1025,1011),
+  n50 = c(1059,1065,1042),
+  max_bp = c(106426,100905,98464),
+  gc = c(47.52,48.74,48.27)
+)
+kable(megahit, digits = c(0,0,0,1,0,0,0,2),
+      format.args = list(big.mark = ","),
+      col.names = c("Station","Samples","Contigs","Total length (Mb)",
+                    "Mean length (bp)","N50 (bp)","Max length (bp)","GC (%)"))
+```
+
+</details>
+
+Contig length distributions and GC content were comparable across stations. Despite having fewer samples and a lower combined sequencing depth, NC produced the largest assembly, with approximately 1.84 million contigs spanning 1.86 Gb. This may reflect differences in community composition, transcript diversity or expression evenness, although assembly statistics alone cannot distinguish between these factors.
+
 Anvi’o v8 predicted genes and estimated their mean coverage in each sample. KOfam and NCBI COG annotations link genes to orthologous groups. Kaiju classified predicted proteins against nr_euk to include microbial eukaryotes alongside bacteria, archaea and viruses.
 
 <details>
@@ -107,11 +159,7 @@ kaiju-addTaxonNames -t "$NODES" -n "$NAMES" -i "${ST}_genes_kaiju.out" \
 
 </details>
 
-The three assemblies define different gene catalogues. A zero within an assembly indicates no mapped coverage for that gene in that sample. A gene missing from another assembly may simply have escaped recovery. The current exports do not contain post-SortMeRNA read counts or mapping rates, so we cannot yet compare read recovery across stations.
-
 # Data preparation and annotation coverage
-
-The analysis uses the three station coverage tables, the Kaiju assignments and the eight-sample environmental table. We check the field count of every record before import because an extra field in the original St2 export displaced its annotations. Each station is processed separately to limit memory use.
 
 ```{r}
 #| label: import-checks
@@ -174,7 +222,7 @@ match_tax <- function(st, g, tx) {
 }
 ```
 
-A gene is counted as detected when its coverage is positive. We compare the percentage of detected genes carrying annotations with their share of summed mean gene coverage. The latter gives more weight to highly covered genes and is distinct from the percentage of reads mapped.
+The three station-specific assemblies yielded 6.47 million predicted genes. For each gene, the dataset contains its mean coverage across the corresponding samples, functional annotations from KEGG Orthology (KO) and Clusters of Orthologous Groups (COG), and taxonomic assignments from Kaiju, where available. These complementary annotations allow us to investigate both the metabolic functions expressed and the organisms contributing to them.
 
 ```{r}
 #| label: gene-summaries
@@ -276,7 +324,9 @@ kable(data.frame(Station = a$station, lapply(a[3:8], fmt)), row.names = FALSE,
       col.names = c("Station","Genes","KO","COG","Kaiju","Multi-KO","Multi-COG"))
 ```
 
-NC had the most predicted genes despite contributing only two libraries. Differences in assembly fragmentation and recovery could affect these counts. Across the three assemblies, Kaiju matched `r fmt(sum(a$Kaiju))` of `r fmt(sum(a$genes))` predicted genes (`r round(100 * sum(a$Kaiju)/sum(a$genes), 1)`%).
+NC yielded the largest number of predicted genes despite having only two samples. However, functional annotation success was highest at NB, where 26.9% and 50.3% of predicted genes received KO and COG assignments, respectively. Across all assemblies, 44.9% of predicted genes received a taxonomic assignment.
+
+To assess how well these annotations capture community transcription, we next examine their contribution to total transcript coverage across the eight samples.
 
 ```{r}
 #| label: fig-function
@@ -311,31 +361,22 @@ ggplot(tx_plot, aes(rank, coverage, group = sample, colour = station, linetype =
 at_rank <- function(k) subset(tx_plot, pool == "KO-annotated genes" & rank == k)$coverage
 ```
 
-Family labels covered `r span(at_rank("family"))`% of KO-associated coverage, compared with `r span(at_rank("genus"))`% for genera. Kaiju can report a descriptive label such as “archaeon” in the species field. We therefore assess label availability here and will check taxonomic specificity before attributing functions to individual taxa.
+Taxonomic assignment was consistently higher for KO-annotated genes than for the complete gene set. Across samples, approximately 80% of KO-associated coverage could be attributed to a class, 60–65% to a family and 45–55% to a genus. The apparent increase at species level reflects the inclusion of descriptive labels for incompletely classified organisms. Overall, the relatively consistent annotation rates across samples support comparisons of the taxonomic contributions to metabolic functions, particularly at class and order levels.
 
 # Distribution of transcript coverage
 
-A few highly covered genes can dominate community profiles. We examine the distribution of positive gene coverage and the number of genes needed to account for most of the signal before choosing a filtering threshold.
-
-```{r}
-#| label: fig-distribution
-#| fig-height: 4.5
-#| fig-cap: "Positive gene coverage in equal log10 intervals. Heights give the percentage of detected genes in each interval."
-layer_order <- c("Surface","Mid","Bottom")
-with_layer <- function(d) {
-  d$layer <- factor(meta$depth_layer[match(d$sample, ids)], levels = layer_order)
-  d
-}
-ggplot(with_layer(results$distribution), aes(mid, pct, colour = station)) +
-  geom_line(linewidth = .8) + facet_wrap(~layer, nrow = 1) +
-  scale_colour_manual("Station", values = cols) +
-  labs(x = "log10 mean gene coverage", y = "Detected genes per interval (%)") + plot_theme
-```
+To assess whether community transcription is dominated by a small subset of genes, we ranked detected genes by decreasing coverage and calculated their cumulative contribution to total coverage.
 
 ```{r}
 #| label: fig-cumulative
 #| fig-height: 4.4
 #| fig-cap: "Genes ranked from highest to lowest coverage. The dashed line marks 80% of total coverage."
+layer_order <- c("Surface","Mid","Bottom")
+with_layer <- function(d) {
+  d$layer <- factor(meta$depth_layer[match(d$sample, ids)], levels = layer_order)
+  d
+}
+
 ggplot(with_layer(results$curve), aes(genes, coverage, colour = station)) +
   geom_hline(yintercept = 80, linetype = 2, colour = "grey55") +
   geom_line(linewidth = .8) + facet_wrap(~layer, nrow = 1) +
@@ -343,32 +384,722 @@ ggplot(with_layer(results$curve), aes(genes, coverage, colour = station)) +
   labs(x = "Cumulative share of detected genes (%)", y = "Cumulative coverage (%)") + plot_theme
 ```
 
+Transcript coverage was highly uneven across all samples, with only 3.8–20.8% of detected genes accounting for 80% of total coverage. Transcription was most concentrated at NB_M and most evenly distributed at NC_B. Given the limited contribution of low-coverage genes to total coverage, we retained them to preserve potentially informative, less abundant functions.
+
+# Normalisation of transcript coverage
+
+Total gene coverage varied approximately 2.5-fold across samples, making normalisation necessary for comparisons of community transcription.
+
+Given our interest in whole-community transcription across multiple taxonomic domains, we normalised gene coverage against the total summed gene coverage of each sample, including unannotated genes. This avoids relying on housekeeping genes whose taxonomic representation and expression may vary across communities.
+
+Normalised values are expressed as coverage per million (CPM):
+
+$$
+\mathrm{CPM}_{i,s} =
+\frac{C_{i,s}}{\sum_{j=1}^{n} C_{j,s}} \times 10^6
+$$
+
+where $C_{i,s}$ is the mean coverage of gene $i$ in sample $s$, and $n$ is the total number of predicted genes in the corresponding assembly.
+
 ```{r}
-#| label: tbl-dominance
-#| tbl-cap: "Numbers of genes contributing 50%, 80% and 95% of coverage. The final two columns give the percentage of total coverage from genes with multiple KO or COG assignments."
-s <- results$summary
-kable(data.frame(Sample = s$sample, lapply(s[c("detected","kos","n50","n80","n95")], fmt),
-                 KO = round(s$multi_ko_pct, 2), COG = round(s$multi_cog_pct, 2)),
-      col.names = c("Sample","Genes","KOs","50%","80%","95%","Multi-KO (%)","Multi-COG (%)"),
-      row.names = FALSE)
-share80 <- 100 * s$n80 / s$detected
+#| label: coverage-normalisation
+#| code-fold: true
+#| code-summary: "Normalise gene coverage and save station-specific datasets"
+#| cache: false
+#| message: false
+dir.create("data/normalised", showWarnings = FALSE, recursive = TRUE)
+norm_files <- setNames(
+  file.path("data/normalised", paste0(names(station_files), "_normalised.rds")),
+  names(station_files)
+)
+for (st in names(station_files)) {
+  if (!file.exists(norm_files[[st]])) {
+    g <- read_station(st)
+    samples <- meta$sample[meta$assembly == st]
+    totals <- colSums(g[samples])
+    for (s in samples) {
+      g[[s]] <- g[[s]] / totals[s] * 1e6
+    }
+    stopifnot(all(abs(colSums(g[samples]) - 1e6) < 1e-6))
+    saveRDS(g, norm_files[[st]])
+    rm(g)
+    invisible(gc())
+  }
+}
 ```
 
-The fraction of detected genes accounting for 80% of coverage ranged from `r round(min(share80), 1)`% (`r as.character(s$sample[which.min(share80)])`) to `r round(max(share80), 1)`% (`r as.character(s$sample[which.max(share80)])`). A smaller fraction indicates that coverage is concentrated in fewer genes. Crediting a gene’s full coverage to every annotation would count multiply assigned genes more than once.
+Normalised coverage represents the relative contribution of each gene to community transcription. Differences between samples therefore reflect changes in relative transcript representation rather than absolute transcription rates.
+
+# Taxonomic composition of community transcription
+
+To identify the microbial groups contributing to community transcription and investigate their spatial distribution, normalised gene coverage was aggregated across taxonomic ranks using Kaiju assignments. Contributions are expressed as percentages of total community transcript coverage, including unclassified genes.
 
 ```{r}
-#| label: tbl-filter
-#| tbl-cap: "Effect of applying each minimum coverage to individual genes. Values are median percentages retained across eight samples, with ranges in parentheses."
-sens <- results$sensitivity
-range_text <- function(v) sprintf("%.1f (%.1f–%.1f)", median(v), min(v), max(v))
-retention <- do.call(rbind, lapply(cuts, function(t) {
-  d <- sens[sens$threshold == t, ]
-  data.frame(Minimum = if (t == 0) "> 0" else paste("≥", t),
-             Genes = range_text(d$genes), Coverage = range_text(d$coverage),
-             KOs = range_text(d$kos))
-}))
-kable(retention, row.names = FALSE)
-trial <- subset(sens, threshold == .1)
+#| label: taxonomic-composition
+#| code-fold: true
+#| code-summary: "Aggregate normalised transcript coverage by taxonomic rank"
+#| message: false
+tx <- read_tax()
+tax_ranks <- c("superkingdom", "class", "family", "genus")
+clean_tax <- function(x) {
+  x <- trimws(as.character(x))
+  x[is.na(x) | tolower(x) %in%
+    c("", "na", "unknown", "unclassified", "unassigned")] <- "Unclassified"
+  x
+}
+tax_coverage <- map_dfr(names(norm_files), function(st) {
+  g <- readRDS(norm_files[[st]])
+  a <- tx[tx$assembly == st, ]
+  stopifnot(!anyDuplicated(a$gene_callers_id))
+  ix <- match(g$gene_callers_id, a$gene_callers_id)
+  samples <- meta$sample[meta$assembly == st]
+  taxonomy <- as_tibble(a[ix, tax_ranks]) %>%
+    mutate(across(everything(), clean_tax))
+  bind_cols(taxonomy, g[samples]) %>%
+    group_by(across(all_of(tax_ranks))) %>%
+    summarise(across(all_of(samples), sum), .groups = "drop") %>%
+    pivot_longer(all_of(samples), names_to = "sample", values_to = "CPM") %>%
+    mutate(sample = meta$sample_alias[match(sample, meta$sample)],
+           sample = factor(sample, levels = ids),
+           pct = CPM / 1e4)
+})
+rm(tx)
+invisible(gc())
+domain_df <- tax_coverage %>%
+  group_by(sample, domain = superkingdom) %>%
+  summarise(pct = sum(pct), .groups = "drop")
+stopifnot(all(abs(tapply(domain_df$pct, domain_df$sample, sum) - 100) < 1e-6))
 ```
 
-A KO is retained if at least one gene carrying it passes the threshold. At a minimum coverage of 0.1, the median loss is `r round(100 - median(trial$coverage), 2)`% of summed coverage and `r round(100 - median(trial$kos), 2)`% of detected KOs. A small loss of total coverage can still remove uncommon functions. All positive observations remain available for the next stage, when we will compare normalisation approaches.
+```{r}
+#| label: fig-domain
+#| fig-cap: "Relative contribution of major taxonomic groups to total community transcript coverage across stations and depths."
+#| fig-width: 8
+#| fig-height: 4.5
+ggplot(domain_df, aes(sample, pct, fill = domain)) +
+  geom_col(width = 0.8) +
+  scale_fill_manual(values = c(
+    "Bacteria" = "#2878B5",
+    "Archaea" = "#E67E22",
+    "Eukaryota" = "#269E75",
+    "Viruses" = "#9467BD",
+    "Unclassified" = "#D9D9D9"
+  )) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.02))) +
+  labs(x = NULL, y = "Relative transcript coverage (%)", fill = NULL) +
+  theme_bw() +
+  theme(
+    legend.position = "top",
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```
+
+Bacteria accounted for the largest share of classified transcript coverage across all samples (28–52% of total coverage). Archaea consistently reached their highest relative contribution at 30 m across the three stations, while eukaryotes were particularly prominent at NB (19–25%). Between 24% and 37% of transcript coverage remained taxonomically unclassified.
+
+To investigate the groups underlying these patterns, we examined the dominant families within six classes selected for their contribution to community transcription and their contrasting distributions across samples.
+
+```{r}
+#| label: family-composition
+#| code-fold: true
+#| code-summary: "Identify dominant families and investigate diatom genera"
+target_classes <- c(
+  "Alphaproteobacteria", "Gammaproteobacteria",
+  "Nitrososphaeria", "Coscinodiscophyceae",
+  "Bacillariophyceae", "Flavobacteriia"
+)
+family_df <- tax_coverage %>%
+  filter(class %in% target_classes, family != "Unclassified") %>%
+  group_by(tax_class = class, family, sample) %>%
+  summarise(pct = sum(pct), .groups = "drop") %>%
+  complete(nesting(tax_class, family), sample, fill = list(pct = 0))
+top_families <- family_df %>%
+  group_by(tax_class, family) %>%
+  summarise(mean_pct = mean(pct), .groups = "drop") %>%
+  filter(mean_pct >= 0.1) %>%
+  group_by(tax_class) %>%
+  slice_max(mean_pct, n = 3, with_ties = FALSE) %>%
+  ungroup()
+family_plot <- family_df %>%
+  semi_join(top_families, by = c("tax_class", "family")) %>%
+  mutate(
+    tax_class = factor(tax_class, levels = target_classes),
+    family = fct_reorder(family, pct, .fun = mean)
+  )
+diatom_df <- tax_coverage %>%
+  filter(family %in% c("Chaetocerotaceae", "Thalassiosiraceae",
+                       "Bacillariaceae", "Naviculaceae")) %>%
+  group_by(family, genus, sample) %>%
+  summarise(pct = sum(pct), .groups = "drop") %>%
+  complete(nesting(family, genus), sample, fill = list(pct = 0))
+diatom_table <- diatom_df %>%
+  pivot_wider(names_from = sample, values_from = pct) %>%
+  arrange(family, genus)
+```
+
+```{r}
+#| label: fig-family
+#| fig-cap: "Relative contribution of the three most represented families within each selected class, retaining families contributing at least 0.1% of total transcript coverage on average. Values indicate percentages of total community transcript coverage."
+#| fig-width: 10
+#| fig-height: 6.5
+ggplot(family_plot, aes(sample, family, fill = pct)) +
+  geom_tile(colour = "white", linewidth = 0.4) +
+  geom_text(aes(label = sprintf("%.2f", pct),
+                colour = pct > max(pct) * 0.5), size = 3) +
+  scale_colour_manual(values = c("black", "white"), guide = "none") +
+  scale_fill_gradient(low = "#F2F7FA", high = "#125B82",
+                      name = "Coverage (%)") +
+  facet_grid(tax_class ~ ., scales = "free_y", space = "free_y") +
+  labs(x = NULL, y = NULL) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    panel.spacing.y = unit(0.5, "lines"),
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.text.y = element_text(colour = "black"),
+    strip.text.y = element_text(angle = 0, face = "bold", size = 9)
+  )
+```
+
+*Candidatus* Pelagibacteraceae contributed substantially to transcription across all samples (5–14%). The recurrent mid-water enrichment of archaea was largely associated with Nitrosopumilaceae, consistent with the elevated expression of ammonia oxidation genes at these depths reported in the first manuscript.
+
+Diatom transcription revealed a clear regional contrast. Chaetocerotaceae and Thalassiosiraceae, predominantly represented by *Chaetoceros* and *Thalassiosira*, were particularly prominent throughout the relatively homogeneous NB water column. Conversely, Bacillariaceae, primarily represented by *Cylindrotheca* and *Nitzschia*, contributed more strongly at NC and in the bottom waters of SC.
+
+At SC, the relative contribution of *Cylindrotheca* increased approximately 51-fold between 30 and 45 m, coinciding with increased contributions from Flavobacteriaceae and Cryomorphaceae. These changes occurred alongside the highest particulate organic matter concentrations and lowest chlorophyll fluorescence observed across the eight samples.
+
+The contrasting taxonomic profiles raise the question of whether these differences are accompanied by shifts in metabolic functions, particularly those associated with organic matter degradation and nutrient acquisition.
+
+# Functional composition and differentiation of microbial communities
+
+To investigate how microbial functions vary across stations and depths, normalised gene coverage was aggregated by KEGG Orthology (KO) identifier. Coverage was divided equally among distinct KO assignments for genes with multiple annotations to avoid double counting. Broad functional categories were subsequently characterised using the KEGG BRITE hierarchy.
+
+```{r}
+#| label: functional-composition
+#| code-fold: true
+#| code-summary: "Import KO profiles and aggregate KEGG functional categories"
+#| message: false
+library(patchwork)
+ko_mat <- readRDS("data/normalised/ko_mat.rds")
+ko_lookup <- readRDS("data/ko_lookup.rds")
+ko_mat <- ko_mat[, ids, drop = FALSE]
+stopifnot(!anyDuplicated(rownames(ko_mat)), all(colSums(ko_mat) > 0))
+brite_file <- "data/brite_kegg.rds"
+if (!file.exists(brite_file)) {
+  brite_lookup <- map_dfr(station_files, function(file) {
+    read_tsv(file,
+      col_types = cols_only(
+        KO_ID = col_character(),
+        KEGG_BRITE = col_character()
+      ), progress = FALSE
+    ) %>%
+      filter(str_detect(KO_ID, "^K[0-9]{5}$"),
+             !is.na(KEGG_BRITE)) %>%
+      distinct()
+  }) %>% distinct()
+  brite_split <- brite_lookup %>%
+    mutate(
+      hierarchy = str_extract(KEGG_BRITE, "^[^:]+"),
+      description = str_remove(KEGG_BRITE, "^[^:]+:")
+    ) %>%
+    select(KO_ID, hierarchy, description)
+  stopifnot(all(
+    str_count(brite_split$hierarchy, fixed("!!!")) ==
+    str_count(brite_split$description, fixed("!!!"))
+  ))
+  brite_kegg <- brite_split %>%
+    separate_longer_delim(c(hierarchy, description), delim = "!!!") %>%
+    filter(hierarchy == "ko00001") %>%
+    separate(description, into = c("root","level1","level2","level3"),
+             sep = ">>>", extra = "merge", fill = "right") %>%
+    mutate(
+      across(starts_with("level"), ~str_remove(.x, "^\\d+\\s+")),
+      level3 = str_remove(level3, "\\s*\\[PATH:.*\\]$")
+    ) %>%
+    select(KO_ID, level1, level2, level3) %>%
+    distinct()
+  saveRDS(brite_kegg, brite_file)
+}
+brite_kegg <- readRDS(brite_file)
+brite_l2 <- brite_kegg %>%
+  filter(!is.na(level2)) %>%
+  distinct(KO_ID, level1, level2) %>%
+  add_count(KO_ID, name = "n_categories")
+brite_coverage <- ko_mat %>%
+  as.data.frame() %>%
+  rownames_to_column("KO_ID") %>%
+  inner_join(brite_l2, by = "KO_ID") %>%
+  mutate(across(all_of(ids), ~.x / n_categories)) %>%
+  group_by(level1, level2) %>%
+  summarise(across(all_of(ids), sum), .groups = "drop") %>%
+  pivot_longer(all_of(ids), names_to = "sample", values_to = "CPM") %>%
+  mutate(sample = factor(sample, levels = ids), pct = CPM / 1e4) %>%
+  group_by(sample) %>%
+  mutate(pct_relative = 100 * CPM / sum(CPM)) %>%
+  ungroup()
+brite_summary <- brite_coverage %>%
+  group_by(level1, level2) %>%
+  summarise(mean_pct = mean(pct), .groups = "drop") %>%
+  arrange(desc(mean_pct))
+```
+
+Energy metabolism and translation dominated the annotated functional profiles, together accounting for approximately 17% of total community transcript coverage. Photosynthesis, carbon fixation and substrate transport were particularly well represented. Across all three stations, bottom samples exhibited greater relative contributions from amino acid and glycan metabolism, cell motility, and transport and catabolism than their mid-water counterparts. These patterns persisted when coverage was expressed relative to the fraction represented in the KEGG hierarchy.
+
+To examine community-wide functional differentiation without restricting the analysis to predefined metabolic pathways, we performed a principal component analysis (PCA) of Hellinger-transformed KO profiles. This transformation reduces the influence of highly represented functions while accounting for differences in total KO-associated coverage.
+
+```{r}
+#| label: functional-pca
+#| code-fold: true
+#| code-summary: "Perform PCA and identify the principal functional contributors"
+ko_hellinger <- sqrt(sweep(ko_mat, 2, colSums(ko_mat), "/"))
+pca_ko <- prcomp(t(ko_hellinger), center = TRUE, scale. = FALSE)
+variance <- 100 * pca_ko$sdev^2 / sum(pca_ko$sdev^2)
+pca_scores <- as.data.frame(pca_ko$x) %>%
+  rownames_to_column("sample") %>%
+  mutate(
+    station = factor(str_sub(sample, 1, 2),
+                     levels = c("NB", "SC", "NC")),
+    depth = factor(str_sub(sample, -1),
+                   levels = c("S", "M", "B"),
+                   labels = c("Surface", "Mid-water", "Bottom"))
+  ) %>%
+  arrange(station, depth)
+ko_loadings <- as.data.frame(pca_ko$rotation[, 1:3]) %>%
+  rownames_to_column("KO_ID") %>%
+  as_tibble() %>%
+  left_join(ko_lookup, by = "KO_ID") %>%
+  mutate(
+    KO_function = coalesce(KO_function, KO_ID),
+    PC1_contribution = 100 * PC1^2,
+    PC2_contribution = 100 * PC2^2,
+    PC3_contribution = 100 * PC3^2
+  )
+# Orient axes consistently for interpretation.
+if (pca_scores$PC1[pca_scores$sample == "NB_S"] > 0) {
+  pca_scores$PC1 <- -pca_scores$PC1
+  ko_loadings$PC1 <- -ko_loadings$PC1
+}
+if (pca_scores$PC2[pca_scores$sample == "SC_B"] < 0) {
+  pca_scores$PC2 <- -pca_scores$PC2
+  ko_loadings$PC2 <- -ko_loadings$PC2
+}
+function_labels <- c(
+  "K02703" = "Photosystem II D1",
+  "K01601" = "RuBisCO large subunit",
+  "K01602" = "RuBisCO small subunit",
+  "K02705" = "Photosystem II CP43",
+  "K11688" = "TRAP-type transport",
+  "K02002" = "Betaine/proline transport",
+  "K02704" = "Photosystem II CP47",
+  "K02108" = "ATP synthase subunit a",
+  "K04643" = "Sensory rhodopsin",
+  "K09969" = "L-amino acid transport",
+  "K07374" = "Tubulin alpha",
+  "K14393" = "Cation/acetate symporter",
+  "K07375" = "Tubulin beta",
+  "K02864" = "Ribosomal protein L10"
+)
+loading_plot <- ko_loadings %>%
+  select(KO_ID, PC1, PC2) %>%
+  pivot_longer(c(PC1, PC2), names_to = "axis", values_to = "loading") %>%
+  mutate(contribution = 100 * loading^2,
+         direction = if_else(loading > 0, "Positive", "Negative"),
+         label = coalesce(unname(function_labels[KO_ID]), KO_ID)) %>%
+  group_by(axis) %>%
+  slice_max(contribution, n = 8, with_ties = FALSE) %>%
+  ungroup() %>%
+  arrange(axis, contribution) %>%
+  mutate(key = paste(axis, label, sep = "_"),
+         key = factor(key, levels = unique(key)))
+```
+
+```{r}
+#| label: fig-functional-pca
+#| fig-cap: "Functional differentiation of the eight metatranscriptomes. (A) PCA of Hellinger-transformed KO profiles. Lines connect successive sampling depths within each station. (B) Eight leading KO contributors to each principal component. Bar lengths represent percentage contributions calculated from squared loadings, with colours indicating the direction of association."
+#| fig-width: 12
+#| fig-height: 6
+#| out-width: 100%
+#| code-fold: true
+p_scores <- ggplot(pca_scores, aes(PC1, PC2, colour = station)) +
+  geom_hline(yintercept = 0, colour = "grey80", linewidth = 0.3) +
+  geom_vline(xintercept = 0, colour = "grey80", linewidth = 0.3) +
+  geom_path(aes(group = station), linewidth = 0.5, alpha = 0.6) +
+  geom_point(aes(shape = depth), size = 3.5) +
+  geom_text(aes(label = sample), vjust = -1.2,
+            size = 3.2, show.legend = FALSE) +
+  scale_colour_manual(values = cols) +
+  scale_shape_manual(values = c(16, 17, 15)) +
+  scale_x_continuous(expand = expansion(mult = 0.14)) +
+  scale_y_continuous(expand = expansion(mult = 0.14)) +
+  labs(
+    x = sprintf("PC1 (%.1f%%)", variance[1]),
+    y = sprintf("PC2 (%.1f%%)", variance[2]),
+    colour = NULL, shape = NULL
+  ) +
+  coord_equal() +
+  theme_bw() +
+  theme(
+    legend.position = "bottom",
+    legend.box = "vertical",
+    legend.spacing.y = unit(0, "pt"),
+    panel.grid.minor = element_blank(),
+    panel.grid.major = element_line(colour = "grey93")
+  )
+p_loadings <- ggplot(loading_plot, aes(contribution, key, fill = direction)) +
+  geom_col(width = 0.75) +
+  facet_wrap(~axis, ncol = 1, scales = "free_y") +
+  scale_y_discrete(labels = function(x) sub("^PC[12]_", "", x)) +
+  scale_fill_manual(values = c("Negative" = "#2166AC",
+                               "Positive" = "#B35806")) +
+  labs(x = "Contribution (%)", y = NULL, fill = "Loading") +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    axis.text.y = element_text(colour = "black", size = 9),
+    strip.text = element_text(face = "bold")
+  )
+(p_scores | p_loadings) +
+  plot_layout(widths = c(1.15, 1)) +
+  plot_annotation(tag_levels = "A")
+```
+
+The first two principal components explained 71.8% of functional variation. PC1 (44.9%) primarily separated NB from the Chukchi stations, reflecting greater representation of photosynthesis and carbon fixation at NB and substrate acquisition in the Chukchi Sea. Six photosystem II and RuBisCO-associated KOs alone accounted for 32.3% of the contribution to PC1.
+
+PC2 (26.9%) revealed a consistent shift between mid-water and bottom samples across all three stations, including the relatively homogeneous NB water column. SC_B and NC_B exhibited particularly similar functional profiles along these two axes. TRAP-type transport (K11688) and sensory rhodopsin (K04643) were the strongest individual contributors to PC2, together accounting for 14.3% of its variation.
+
+To determine whether this pattern reflected changes in community composition, we examined the taxonomic contributions to both functions. *Candidatus* Pelagibacteraceae accounted for an average of 74% of K11688 and 45% of K04643 coverage, although 48% of the latter remained unclassified at family level. We therefore examined the relative contribution of both functions to total transcription within this family.
+
+```{r}
+#| label: pelagibacteraceae-functions
+#| code-fold: true
+#| code-summary: "Identify taxonomic contributors and calculate within-family transcript proportions"
+#| message: false
+target_kos <- c("K11688", "K04643")
+ko_tax_file <- "data/normalised/ko_tax_pelagi.rds"
+if (!file.exists(ko_tax_file)) {
+  tx <- read_tax()
+  ko_tax <- map_dfr(names(norm_files), function(st) {
+    g <- readRDS(norm_files[[st]])
+    a <- tx[tx$assembly == st, ]
+    samples <- meta$sample[meta$assembly == st]
+    g %>%
+      filter(str_detect(KO_ID, paste(target_kos, collapse = "|"))) %>%
+      select(gene_callers_id, KO_ID, all_of(samples)) %>%
+      separate_longer_delim(KO_ID, delim = ";") %>%
+      mutate(KO_ID = str_trim(KO_ID)) %>%
+      filter(str_detect(KO_ID, "^K[0-9]{5}$")) %>%
+      distinct(gene_callers_id, KO_ID, .keep_all = TRUE) %>%
+      add_count(gene_callers_id, name = "n_KO") %>%
+      filter(KO_ID %in% target_kos) %>%
+      mutate(across(all_of(samples), ~.x / n_KO)) %>%
+      left_join(
+        a %>% select(gene_callers_id, superkingdom, phylum,
+                     class, order, family, genus, species),
+        by = "gene_callers_id", relationship = "many-to-one"
+      ) %>%
+      pivot_longer(all_of(samples), names_to = "sample",
+                   values_to = "CPM") %>%
+      mutate(
+        assembly = st,
+        sample = meta$sample_alias[match(sample, meta$sample)],
+        across(superkingdom:species, clean_tax)
+      )
+  })
+  saveRDS(ko_tax, ko_tax_file)
+  rm(tx)
+  invisible(gc())
+}
+ko_tax <- readRDS(ko_tax_file)
+ko_family <- ko_tax %>%
+  group_by(KO_ID, sample, family) %>%
+  summarise(CPM = sum(CPM), .groups = "drop") %>%
+  group_by(KO_ID, sample) %>%
+  mutate(pct = 100 * CPM / sum(CPM)) %>%
+  ungroup() %>%
+  complete(nesting(KO_ID, family), sample = ids,
+           fill = list(CPM = 0, pct = 0))
+ko_family_summary <- ko_family %>%
+  group_by(KO_ID, family) %>%
+  summarise(mean_pct = mean(pct), .groups = "drop") %>%
+  arrange(KO_ID, desc(mean_pct))
+pelagi_total <- tax_coverage %>%
+  filter(family == "Candidatus Pelagibacteraceae") %>%
+  group_by(sample) %>%
+  summarise(total_CPM = sum(CPM), .groups = "drop")
+pelagi_functions <- ko_family %>%
+  filter(family == "Candidatus Pelagibacteraceae") %>%
+  left_join(pelagi_total, by = "sample") %>%
+  mutate(
+    within_family_pct = 100 * CPM / total_CPM,
+    station = factor(str_sub(sample, 1, 2),
+                     levels = c("NB", "SC", "NC")),
+    layer = factor(str_sub(sample, -1),
+                   levels = c("S", "M", "B"),
+                   labels = c("Surface", "Mid-water", "Bottom")),
+    function_name = recode(KO_ID,
+      "K04643" = "Rhodopsin (K04643)",
+      "K11688" = "TRAP-type transport (K11688)")
+  )
+pelagi_combined <- pelagi_functions %>%
+  group_by(sample, layer) %>%
+  summarise(combined_pct = sum(within_family_pct), .groups = "drop")
+```
+
+```{r}
+#| label: fig-pelagibacteraceae-functions
+#| fig-cap: "Relative contribution of rhodopsin and TRAP-type transport to total transcript coverage assigned to Candidatus Pelagibacteraceae. Lines connect sampling depths within each station. Mid-water samples were collected at 30 m and bottom samples at 37–45 m."
+#| fig-width: 8
+#| fig-height: 4.2
+#| out-width: 90%
+#| code-fold: true
+ggplot(pelagi_functions,
+       aes(layer, within_family_pct, colour = station,
+           shape = station, group = station)) +
+  geom_line(linewidth = 0.8, alpha = 0.8) +
+  geom_point(size = 3.5) +
+  facet_wrap(~function_name, nrow = 1) +
+  scale_colour_manual(values = cols) +
+  scale_shape_manual(values = c("NB" = 16, "SC" = 15, "NC" = 17)) +
+  scale_y_continuous(limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.08))) +
+  labs(x = NULL, y = "Within-family transcript coverage (%)",
+       colour = NULL, shape = NULL) +
+  theme_bw() +
+  theme(
+    legend.position = "top",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    strip.background = element_rect(fill = "grey95"),
+    strip.text = element_text(face = "bold"),
+    axis.text.x = element_text(size = 10)
+  )
+```
+
+Both functions consistently declined in relative contribution between mid-water and bottom samples. Rhodopsin showed particularly similar proportions across stations, accounting for 6.7–7.0% of Pelagibacteraceae transcription at 30 m and 4.0–4.5% near the seabed. Together, the two functions accounted for 16.7–18.5% of family-associated transcription at mid-water, compared with 11.5–12.6% in bottom waters.
+
+These observations suggest that vertical functional differentiation extends beyond changes in the overall contribution of Pelagibacteraceae to community transcription. Whether this reflects physiological responses to environmental conditions, turnover among populations within the family, or a combination of both remains to be established.
+
+**Research note — Vertical differentiation of Pelagibacteraceae transcription**
+
+Context: Follow-up to Section 8 of the metatranscriptomic exploration report. Relevant to Hypothesis 3.
+
+How we arrived at this question
+The PCA of Hellinger-transformed KO profiles revealed a consistent functional differentiation between mid-water and bottom samples across all three stations. PC2 explained 26.9% of the total variation, with two functions making the largest individual contributions:
+
+ - K11688 — TRAP-type transport: 7.54% of PC2.
+ - K04643 — Sensory rhodopsin: 6.80% of PC2.
+ 
+Taxonomic analysis revealed that Candidatus Pelagibacteraceae (SAR11) accounted for an average of 74.4% and 45.0% of their respective transcript coverage.
+
+Outstanding research question:
+If Pelagibacteraceae allocate a smaller proportion of their transcription to these two functions near the seabed, which functions increase in relative importance?
+
+# Organic matter degradation across the shelf
+
+Hypothesis 2 predicts an increase in the relative transcription of genes associated with complex organic matter degradation towards the seabed. This is particularly relevant at SC, where bottom waters exhibited substantially higher concentrations of particulate organic carbon, nitrogen and phosphorus than mid-water samples.
+
+To investigate this hypothesis, we screened KEGG annotations for enzymes potentially involved in the degradation of polysaccharides, proteins, lipids and organic phosphorus compounds.
+
+```{r}
+#| label: degradation-candidates
+#| code-fold: true
+#| code-summary: "Load candidate enzyme annotations"
+enzyme_candidates <- readRDS(here::here("data", "normalised", "enzyme_candidates.rds"))
+enzyme_candidates %>%
+  distinct(substrate, KO_ID) %>%
+  count(substrate, sort = TRUE)
+poly_candidates <- enzyme_candidates %>%
+  filter(substrate == "Polysaccharides") %>%
+  distinct(KO_ID, .keep_all = TRUE)
+```
+
+The initial screening identified 221 protein-, 119 lipid-, 64 organic phosphorus- and 59 polysaccharide-associated KOs. However, several annotations corresponded to intracellular processes, including protein turnover and cellular maintenance, complicating their interpretation as indicators of environmental organic matter degradation. We therefore initially focused on carbohydrate-processing enzymes, for which several annotations provided more explicit information about substrate specificity.
+
+## Accounting for background transcriptional patterns
+
+Before examining individual enzymes, we assessed whether increases in bottom-water transcript coverage were specific to particular functions or reflected a broader pattern across the metatranscriptome. We compared bottom and mid-water samples within each station, retaining KOs detected in all six samples.
+
+```{r}
+#| label: ko-depth-comparison
+#| code-fold: true
+#| code-summary: "Show fold-change calculations"
+stations_h2 <- c("NB", "SC", "NC")
+paired_samples <- c("NB_M", "NB_B", "SC_M", "SC_B", "NC_M", "NC_B")
+ko_shared <- ko_mat[rowSums(ko_mat[, paired_samples] > 0) == 6,
+                    paired_samples, drop = FALSE]
+ma_df <- map_dfr(stations_h2, function(st) {
+  mid <- ko_shared[, paste0(st, "_M")]
+  bottom <- ko_shared[, paste0(st, "_B")]
+  tibble(
+    KO_ID = rownames(ko_shared),
+    station = st,
+    M = mid,
+    B = bottom,
+    abundance = (log10(mid) + log10(bottom)) / 2,
+    log2FC = log2(bottom / mid)
+  )
+}) %>%
+  mutate(station = factor(station, levels = stations_h2))
+ko_fc <- ma_df %>%
+  select(KO_ID, station, log2FC) %>%
+  pivot_wider(names_from = station, values_from = log2FC)
+depth_summary <- ko_fc %>%
+  summarise(
+    total_KOs = n(),
+    increased = sum(NB > 0 & SC > 0 & NC > 0),
+    decreased = sum(NB < 0 & SC < 0 & NC < 0),
+    increased_pct = 100 * increased / total_KOs,
+    decreased_pct = 100 * decreased / total_KOs
+  )
+```
+
+```{r}
+#| label: fig-ko-depth-background
+#| fig-cap: "Relationship between mean transcript coverage and bottom-to-mid-water log₂ fold change for KOs detected across all six samples. Each point represents a KO. Red lines indicate the smoothed relationship between abundance and fold change. The dashed horizontal line indicates equal coverage at both depths."
+#| fig-width: 9
+#| fig-height: 4.5
+#| code-fold: true
+#| code-summary: "Show R code"
+ggplot(ma_df, aes(abundance, log2FC)) +
+  geom_point(aes(colour = station), alpha = 0.18, size = 0.5) +
+  geom_hline(yintercept = 0, linetype = "dashed", linewidth = 0.4) +
+  geom_smooth(method = "loess", formula = y ~ x,
+              se = FALSE, colour = "red", linewidth = 0.8) +
+  facet_wrap(~station, nrow = 1) +
+  scale_colour_manual(values = c(NB = "#1264A1", SC = "#C44D17",
+                                  NC = "#008275")) +
+  coord_cartesian(ylim = c(-5, 6.5)) +
+  labs(x = "Mean log10 transcript coverage (CPM)",
+       y = "log2 fold change (Bottom / Mid-water)") +
+  theme_bw() +
+  theme(legend.position = "none",
+        strip.text = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+```
+
+Of the 7,784 shared KOs, 69.4% exhibited higher relative transcript coverage in bottom waters at all three stations, whereas only 1.4% consistently decreased. Median bottom-to-mid-water fold changes were 1.58, 1.87 and 1.77 at NB, SC and NC, respectively.
+
+This pattern was strongly abundance-dependent, particularly at SC and NC, where less abundant transcripts exhibited considerably larger fold changes (@fig-ko-depth-background). Consequently, increases in individual functions must be interpreted relative to this background. As coverage was normalised to a constant sample total, these patterns describe changes in transcript composition and cannot establish an absolute increase in transcriptional activity.
+
+## Polysaccharide degradation
+
+To identify carbohydrate-processing functions exhibiting disproportionate increases towards the seabed, we compared each candidate KO with the 200 non-candidate KOs of most similar mean transcript coverage at each station. We retained candidates with a geometric mean coverage of at least 1 CPM within each station's depth pair, limiting the influence of very low coverage.
+
+Each candidate was assigned a percentile describing its fold change relative to its abundance-matched background. A percentile of 95 indicates that the candidate exhibited a greater fold change than 95% of comparable KOs.
+
+```{r}
+#| label: polysaccharide-matching
+#| code-fold: true
+#| code-summary: "Show abundance-matched comparisons"
+poly_ids <- poly_candidates$KO_ID
+poly_keep <- ma_df %>%
+  filter(KO_ID %in% poly_ids) %>%
+  group_by(KO_ID) %>%
+  filter(n() == 3, all(abundance >= 0)) %>%
+  ungroup()
+background <- ma_df %>%
+  filter(!KO_ID %in% poly_ids)
+poly_matched <- map_dfr(stations_h2, function(st) {
+  target <- poly_keep %>% filter(station == st)
+  reference <- background %>% filter(station == st)
+  target %>%
+    mutate(percentile = map2_dbl(abundance, log2FC, function(a, fc) {
+      nearest <- order(abs(reference$abundance - a))[1:200]
+      100 * mean(reference$log2FC[nearest] < fc)
+    }))
+}) %>%
+  left_join(poly_candidates %>% select(KO_ID, KO_function),
+            by = "KO_ID")
+poly_results <- poly_matched %>%
+  group_by(KO_ID, KO_function) %>%
+  mutate(mean_percentile = mean(percentile),
+         min_percentile = min(percentile)) %>%
+  ungroup() %>%
+  select(KO_ID, KO_function, station, percentile,
+         mean_percentile, min_percentile) %>%
+  pivot_wider(names_from = station, values_from = percentile) %>%
+  arrange(desc(min_percentile), desc(mean_percentile))
+```
+
+```{r}
+#| label: fig-poly-enrichment
+#| fig-cap: "Bottom-to-mid-water fold-change percentiles of candidate carbohydrate-processing enzymes relative to 200 abundance-matched KOs at each station. Orange indicates greater and blue indicates smaller fold changes than the background median. Percentiles are descriptive and do not represent statistical significance."
+#| fig-width: 9
+#| fig-height: 6.5
+#| code-fold: true
+#| code-summary: "Show R code"
+poly_plot <- poly_matched %>%
+  mutate(
+    KO_ID = factor(KO_ID, levels = rev(poly_results$KO_ID)),
+    enzyme = str_remove(KO_function, "\\s*\\[EC:.*$"),
+    label = paste0(enzyme, " (", KO_ID, ")"),
+    label = fct_reorder(label, as.numeric(KO_ID))
+  )
+ggplot(poly_plot, aes(station, label, fill = percentile)) +
+  geom_tile(colour = "white", linewidth = 0.5) +
+  geom_text(aes(label = sprintf("%.1f", percentile),
+                colour = abs(percentile - 50) > 30),
+            size = 3.5) +
+  scale_colour_manual(values = c("TRUE" = "white", "FALSE" = "black"),
+                      guide = "none") +
+  scale_fill_gradient2(low = "#2166AC", mid = "white",
+                       high = "#B35806", midpoint = 50,
+                       limits = c(0, 100),
+                       breaks = c(0, 25, 50, 75, 100)) +
+  labs(x = NULL, y = NULL, fill = "Percentile") +
+  theme_minimal() +
+  theme(panel.grid = element_blank(),
+        axis.text.y = element_text(size = 9),
+        axis.text.x = element_text(face = "bold", size = 11))
+```
+
+Of the 18 retained candidates, ten exhibited fold changes above the abundance-matched median at all three stations (@fig-poly-enrichment). Three enzymes showed particularly consistent patterns across the shelf. **α-galactosidase (K07407), α-amylase (K01176) and chitinase (K01183)** ranked above the 80th percentile at every station, suggesting a recurring increase in the relative transcription of functions associated with carbohydrate processing towards the seabed.
+
+The broadest enrichment occurred at SC, where eight candidates reached or exceeded the 90th percentile, including endo-1,3(4)-β-glucanase (K01180) and glucan 1,3-β-glucosidase (K01210). This coincided with the pronounced accumulation of particulate organic matter at SC_B, providing preliminary support for a relationship between particulate organic matter availability and carbohydrate processing.
+
+## Taxonomic contributions and ecological implications
+
+To investigate which organisms contributed to these patterns, we linked the candidate KOs to their Kaiju taxonomic assignments and examined both their overall taxonomic composition and the contributions of individual groups to changes in transcript coverage between depths.
+
+```{r}
+#| label: polysaccharide-taxonomy
+#| code-fold: true
+#| code-summary: "Show taxonomic contribution calculations"
+poly_tax <- readRDS(here::here("data", "normalised", "poly_tax.rds"))
+poly_domain <- poly_tax %>%
+  filter(KO_ID %in% poly_results$KO_ID) %>%
+  mutate(superkingdom = replace_na(superkingdom, "Unclassified")) %>%
+  group_by(KO_ID, sample, superkingdom) %>%
+  summarise(CPM = sum(CPM), .groups = "drop") %>%
+  group_by(KO_ID, sample) %>%
+  mutate(pct = 100 * CPM / sum(CPM)) %>%
+  ungroup() %>%
+  complete(nesting(KO_ID, sample), superkingdom,
+           fill = list(CPM = 0, pct = 0)) %>%
+  group_by(KO_ID, superkingdom) %>%
+  summarise(mean_pct = mean(pct), .groups = "drop")
+poly_change <- poly_tax %>%
+  filter(KO_ID %in% poly_results$KO_ID,
+         str_detect(sample, "_[MB]$")) %>%
+  mutate(station = str_remove(sample, "_[MB]$"),
+         depth = str_extract(sample, "[MB]$"),
+         superkingdom = replace_na(superkingdom, "Unclassified"),
+         class = replace_na(class, "Unclassified")) %>%
+  group_by(KO_ID, station, superkingdom, class, depth) %>%
+  summarise(CPM = sum(CPM), .groups = "drop") %>%
+  pivot_wider(names_from = depth, values_from = CPM,
+              values_fill = 0) %>%
+  mutate(delta_CPM = B - M)
+```
+
+Taxonomic contributions varied considerably among enzymes. Eukaryotes accounted for approximately 66% of α-amylase and 85% of glucan 1,3-β-glucosidase transcript coverage, whereas bacteria contributed approximately 66% of β-glucosidase (K05349) and 67% of α-L-fucosidase (K01206) coverage.
+
+A substantial fraction of the observed enrichment remained taxonomically unresolved. At SC, unclassified transcripts accounted for approximately 85% of the net increase in chitinase coverage and 61% of the increase in α-galactosidase coverage. Among classified transcripts, several bacterial and eukaryotic groups contributed to the observed changes, including Flavobacteriia, Gammaproteobacteria and Dinophyceae.
+
+Overall, these results provide **preliminary support for Hypothesis 2**, identifying a recurring enrichment of selected carbohydrate-processing functions in bottom waters. However, KEGG annotations alone cannot reliably distinguish extracellular degradation of environmental organic matter from intracellular carbohydrate metabolism. Changes in community composition may also contribute to the observed transcriptional patterns.
+
+Further investigation will therefore focus on dedicated annotation of carbohydrate-active enzymes (CAZymes) and peptidases, combined with predictions of protein localisation, to better characterise the potential contribution of microbial communities to organic matter degradation across the shelf.
+
+
+

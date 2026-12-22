@@ -132,6 +132,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="./Metatranscriptomic_exploration.html"> 
 <span class="menu-text">Metatranscriptomic exploration</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./Manuscript_introduction.html"> 
+<span class="menu-text">Manuscript introduction</span></a>
+  </li>  
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
@@ -168,7 +172,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#relationships-between-environmental-variables" id="toc-relationships-between-environmental-variables" class="nav-link" data-scroll-target="#relationships-between-environmental-variables"><span class="header-section-number">6</span> Relationships between environmental variables</a></li>
   <li><a href="#multivariate-environmental-characterisation" id="toc-multivariate-environmental-characterisation" class="nav-link" data-scroll-target="#multivariate-environmental-characterisation"><span class="header-section-number">7</span> Multivariate environmental characterisation</a></li>
   <li><a href="#environmental-context-of-the-eight-metatranscriptomes" id="toc-environmental-context-of-the-eight-metatranscriptomes" class="nav-link" data-scroll-target="#environmental-context-of-the-eight-metatranscriptomes"><span class="header-section-number">8</span> Environmental context of the eight metatranscriptomes</a></li>
-  <li><a href="#implications-for-metatranscriptomic-exploration" id="toc-implications-for-metatranscriptomic-exploration" class="nav-link" data-scroll-target="#implications-for-metatranscriptomic-exploration"><span class="header-section-number">9</span> Implications for metatranscriptomic exploration</a></li>
   </ul>
 </nav>
     </div>
@@ -196,58 +199,59 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="context-and-objectives" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Context and objectives</h1>
-<p>In September 2023, the R/V <em>Sikuliaq</em> sampled the northern Bering and Chukchi shelves during the DBO–EcoFOCI cruise SKQ23-12S. Seawater samples were collected at three stations near the seasonal sea-ice minimum.</p>
-<p>The first manuscript used metatranscriptomics alongside ¹⁵N incubations to investigate denitrification and anammox. The second study asks how microbial transcription varies across the shelf and through the water column. Here we compare stratification, dissolved nutrients and suspended organic matter around the eight retained metatranscriptomes. We also identify environmental features that fall between the sampled depths.</p>
+<p>In September 2023, the R/V <em>Sikuliaq</em> sampled the northern Bering and Chukchi shelves during the DBO–EcoFOCI cruise SKQ23-12S, close to the seasonal sea-ice minimum. Seawater samples were collected at three stations and three depths (surface, mid-water and near-bottom) to investigate microbial nitrogen cycling across contrasting environmental conditions. Sampling combined ¹⁵N isotope incubations and metatranscriptomics with hydrographic measurements and analyses of dissolved nutrients and particulate organic matter.</p>
+<p>While the first manuscript focused on denitrification and anammox, we now aim to explore the wider metatranscriptomic dataset to identify patterns in microbial gene expression and their potential environmental drivers. As a first step, this report characterises the environmental conditions associated with the eight retained metatranscriptomes, examining spatial and vertical variations in water column stratification, dissolved nutrients and particulate organic matter. We also examine the full vertical profiles to identify environmental features that may not be captured by the three discrete sampling depths.</p>
 </section>
 <section id="sampling-design-and-measurements" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Sampling design and measurements</h1>
 <div class="cell">
 <details class="code-fold">
 <summary>Show data imports and sample checks</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>read_env <span class="ot">&lt;-</span> <span class="cf">function</span>(file) <span class="fu">read.csv</span>(<span class="fu">file.path</span>(<span class="st">"data"</span>, file),</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.strings =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>), <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>profiles <span class="ot">&lt;-</span> <span class="fu">read_env</span>(<span class="st">"BIOPOLE_environment_profiles.csv"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>environment <span class="ot">&lt;-</span> <span class="fu">read_env</span>(<span class="st">"BIOPOLE_metaT_environment.csv"</span>)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"NB"</span>, <span class="st">"SC"</span>, <span class="st">"NC"</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">NB =</span> <span class="st">"#1264A1"</span>, <span class="at">SC =</span> <span class="st">"#C44D17"</span>, <span class="at">NC =</span> <span class="st">"#008275"</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>marks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">NB =</span> <span class="dv">21</span>, <span class="at">SC =</span> <span class="dv">22</span>, <span class="at">NC =</span> <span class="dv">24</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>station_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Northern Bering (NB)"</span>, <span class="st">"Southern Chukchi (SC)"</span>, <span class="st">"Northern Chukchi (NC)"</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>profiles<span class="sc">$</span>station_name <span class="ot">&lt;-</span> <span class="fu">factor</span>(profiles<span class="sc">$</span>station_name, <span class="at">levels =</span> ids)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>profiles <span class="ot">&lt;-</span> profiles[<span class="fu">order</span>(profiles<span class="sc">$</span>station_name, profiles<span class="sc">$</span>pressure_dbar), ]</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># UNESCO (1983), Technical Papers in Marine Science 44.</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert sea pressure to depth at each CTD latitude, then round to the</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># whole-metre resolution of the recorded bottle and RNA sampling depths.</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>depth_from_pressure <span class="ot">&lt;-</span> <span class="cf">function</span>(p, latitude) {</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  s2 <span class="ot">&lt;-</span> <span class="fu">sin</span>(latitude <span class="sc">*</span> pi <span class="sc">/</span> <span class="dv">180</span>)<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  gravity <span class="ot">&lt;-</span> <span class="fl">9.780318</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> (<span class="fl">5.2788e-3</span> <span class="sc">+</span> <span class="fl">2.36e-5</span> <span class="sc">*</span> s2) <span class="sc">*</span> s2) <span class="sc">+</span> <span class="fl">1.092e-6</span> <span class="sc">*</span> p</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  geopotential <span class="ot">&lt;-</span> (((<span class="sc">-</span><span class="fl">1.82e-15</span> <span class="sc">*</span> p <span class="sc">+</span> <span class="fl">2.279e-10</span>) <span class="sc">*</span> p <span class="sc">-</span> <span class="fl">2.2512e-5</span>) <span class="sc">*</span> p <span class="sc">+</span> <span class="fl">9.72659</span>) <span class="sc">*</span> p</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  geopotential <span class="sc">/</span> gravity</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>profiles<span class="sc">$</span>profile_depth_m <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">depth_from_pressure</span>(profiles<span class="sc">$</span>pressure_dbar,</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>                                                      profiles<span class="sc">$</span>ctd_latitude))</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(profiles<span class="sc">$</span>profile_depth_m)),</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">with</span>(<span class="fu">subset</span>(profiles, <span class="sc">!</span><span class="fu">is.na</span>(part_depth_m)), profile_depth_m <span class="sc">==</span> part_depth_m)))</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>profiles<span class="sc">$</span>paired <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(profiles<span class="sc">$</span>sample_alias)</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>stations <span class="ot">&lt;-</span> environment[<span class="fu">match</span>(ids, environment<span class="sc">$</span>station_name), ]</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(environment) <span class="sc">==</span> <span class="dv">8</span>, <span class="sc">!</span><span class="fu">anyDuplicated</span>(environment<span class="sc">$</span>sample_alias),</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(profiles[<span class="fu">c</span>(<span class="st">"station_name"</span>,<span class="st">"pressure_dbar"</span>)]),</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(profiles<span class="sc">$</span>paired) <span class="sc">==</span> <span class="dv">8</span>,</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>          <span class="fu">setequal</span>(<span class="fu">na.omit</span>(profiles<span class="sc">$</span>sample_alias), environment<span class="sc">$</span>sample_alias))</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggOceanMaps)</span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="at">ggOceanMaps.datapath =</span> <span class="fu">here</span>(<span class="st">".ggOceanMaps_data"</span>),</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">timeout =</span> <span class="dv">600</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(</span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">getOption</span>(<span class="st">"ggOceanMaps.datapath"</span>),</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">recursive =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  <span class="at">showWarnings =</span> <span class="cn">FALSE</span></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>read_env <span class="ot">&lt;-</span> <span class="cf">function</span>(file) <span class="fu">read.csv</span>(<span class="fu">file.path</span>(<span class="st">"data"</span>, file),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.strings =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>), <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>profiles <span class="ot">&lt;-</span> <span class="fu">read_env</span>(<span class="st">"BIOPOLE_environment_profiles.csv"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>environment <span class="ot">&lt;-</span> <span class="fu">read_env</span>(<span class="st">"BIOPOLE_metaT_environment.csv"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"NB"</span>, <span class="st">"SC"</span>, <span class="st">"NC"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>cols <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">NB =</span> <span class="st">"#1264A1"</span>, <span class="at">SC =</span> <span class="st">"#C44D17"</span>, <span class="at">NC =</span> <span class="st">"#008275"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>marks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">NB =</span> <span class="dv">21</span>, <span class="at">SC =</span> <span class="dv">22</span>, <span class="at">NC =</span> <span class="dv">24</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>station_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Northern Bering (NB)"</span>, <span class="st">"Southern Chukchi (SC)"</span>, <span class="st">"Northern Chukchi (NC)"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>profiles<span class="sc">$</span>station_name <span class="ot">&lt;-</span> <span class="fu">factor</span>(profiles<span class="sc">$</span>station_name, <span class="at">levels =</span> ids)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>profiles <span class="ot">&lt;-</span> profiles[<span class="fu">order</span>(profiles<span class="sc">$</span>station_name, profiles<span class="sc">$</span>pressure_dbar), ]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># UNESCO (1983), Technical Papers in Marine Science 44.</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert sea pressure to depth at each CTD latitude, then round to the</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># whole-metre resolution of the recorded bottle and RNA sampling depths.</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>depth_from_pressure <span class="ot">&lt;-</span> <span class="cf">function</span>(p, latitude) {</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  s2 <span class="ot">&lt;-</span> <span class="fu">sin</span>(latitude <span class="sc">*</span> pi <span class="sc">/</span> <span class="dv">180</span>)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  gravity <span class="ot">&lt;-</span> <span class="fl">9.780318</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">+</span> (<span class="fl">5.2788e-3</span> <span class="sc">+</span> <span class="fl">2.36e-5</span> <span class="sc">*</span> s2) <span class="sc">*</span> s2) <span class="sc">+</span> <span class="fl">1.092e-6</span> <span class="sc">*</span> p</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  geopotential <span class="ot">&lt;-</span> (((<span class="sc">-</span><span class="fl">1.82e-15</span> <span class="sc">*</span> p <span class="sc">+</span> <span class="fl">2.279e-10</span>) <span class="sc">*</span> p <span class="sc">-</span> <span class="fl">2.2512e-5</span>) <span class="sc">*</span> p <span class="sc">+</span> <span class="fl">9.72659</span>) <span class="sc">*</span> p</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  geopotential <span class="sc">/</span> gravity</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>profiles<span class="sc">$</span>profile_depth_m <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">depth_from_pressure</span>(profiles<span class="sc">$</span>pressure_dbar,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>                                                      profiles<span class="sc">$</span>ctd_latitude))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">is.finite</span>(profiles<span class="sc">$</span>profile_depth_m)),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">with</span>(<span class="fu">subset</span>(profiles, <span class="sc">!</span><span class="fu">is.na</span>(part_depth_m)), profile_depth_m <span class="sc">==</span> part_depth_m)))</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>profiles<span class="sc">$</span>paired <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(profiles<span class="sc">$</span>sample_alias)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>stations <span class="ot">&lt;-</span> environment[<span class="fu">match</span>(ids, environment<span class="sc">$</span>station_name), ]</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(environment) <span class="sc">==</span> <span class="dv">8</span>, <span class="sc">!</span><span class="fu">anyDuplicated</span>(environment<span class="sc">$</span>sample_alias),</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">anyDuplicated</span>(profiles[<span class="fu">c</span>(<span class="st">"station_name"</span>,<span class="st">"pressure_dbar"</span>)]),</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>          <span class="fu">sum</span>(profiles<span class="sc">$</span>paired) <span class="sc">==</span> <span class="dv">8</span>,</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>          <span class="fu">setequal</span>(<span class="fu">na.omit</span>(profiles<span class="sc">$</span>sample_alias), environment<span class="sc">$</span>sample_alias))</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggOceanMaps)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="at">ggOceanMaps.datapath =</span> <span class="fu">here</span>(<span class="st">".ggOceanMaps_data"</span>),</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>  <span class="at">timeout =</span> <span class="dv">600</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">getOption</span>(<span class="st">"ggOceanMaps.datapath"</span>),</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  <span class="at">recursive =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  <span class="at">showWarnings =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <section id="station-locations" class="level2" data-number="2.1">
@@ -255,56 +259,133 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">Station =</span> ids, <span class="at">Site =</span> stations<span class="sc">$</span>cruise_station,</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>   <span class="at">Date =</span> <span class="fu">format</span>(<span class="fu">as.Date</span>(stations<span class="sc">$</span>collection_date), <span class="st">"%d %b %Y"</span>),</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>   <span class="st">"Latitude (°N)"</span> <span class="ot">=</span> <span class="fu">round</span>(stations<span class="sc">$</span>latitude, <span class="dv">4</span>),</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>   <span class="st">"Longitude (°W)"</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="sc">-</span>stations<span class="sc">$</span>longitude, <span class="dv">4</span>), <span class="at">check.names =</span> <span class="cn">FALSE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>station_names <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">NB =</span> <span class="st">"Northern Bering Sea"</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">SC =</span> <span class="st">"Southern Chukchi Sea"</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">NC =</span> <span class="st">"Northern Chukchi Sea"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract CTD timestamps</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>ctd_times <span class="ot">&lt;-</span> profiles <span class="sc">%&gt;%</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(station_name, ctd_time_utc) <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">utc =</span> <span class="fu">ymd_hms</span>(ctd_time_utc, <span class="at">tz =</span> <span class="st">"UTC"</span>))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate local solar time and solar elevation (NOAA equations)</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>station_table <span class="ot">&lt;-</span> stations <span class="sc">%&gt;%</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">station_name =</span> <span class="fu">as.character</span>(ids)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ctd_times, <span class="at">by =</span> <span class="st">"station_name"</span>, <span class="at">relationship =</span> <span class="st">"many-to-one"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">decimal_hour =</span> <span class="fu">hour</span>(utc) <span class="sc">+</span> <span class="fu">minute</span>(utc)<span class="sc">/</span><span class="dv">60</span> <span class="sc">+</span> <span class="fu">second</span>(utc)<span class="sc">/</span><span class="dv">3600</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">gamma =</span> <span class="dv">2</span><span class="sc">*</span>pi<span class="sc">/</span><span class="dv">365</span> <span class="sc">*</span> (<span class="fu">yday</span>(utc) <span class="sc">-</span> <span class="dv">1</span> <span class="sc">+</span> (decimal_hour <span class="sc">-</span> <span class="dv">12</span>)<span class="sc">/</span><span class="dv">24</span>),</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">eq_time =</span> <span class="fl">229.18</span> <span class="sc">*</span> (</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="fl">0.000075</span> <span class="sc">+</span> <span class="fl">0.001868</span><span class="sc">*</span><span class="fu">cos</span>(gamma) <span class="sc">-</span> <span class="fl">0.032077</span><span class="sc">*</span><span class="fu">sin</span>(gamma) <span class="sc">-</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      <span class="fl">0.014615</span><span class="sc">*</span><span class="fu">cos</span>(<span class="dv">2</span><span class="sc">*</span>gamma) <span class="sc">-</span> <span class="fl">0.040849</span><span class="sc">*</span><span class="fu">sin</span>(<span class="dv">2</span><span class="sc">*</span>gamma)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">declination =</span> <span class="fl">0.006918</span> <span class="sc">-</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>      <span class="fl">0.399912</span><span class="sc">*</span><span class="fu">cos</span>(gamma) <span class="sc">+</span> <span class="fl">0.070257</span><span class="sc">*</span><span class="fu">sin</span>(gamma) <span class="sc">-</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>      <span class="fl">0.006758</span><span class="sc">*</span><span class="fu">cos</span>(<span class="dv">2</span><span class="sc">*</span>gamma) <span class="sc">+</span> <span class="fl">0.000907</span><span class="sc">*</span><span class="fu">sin</span>(<span class="dv">2</span><span class="sc">*</span>gamma) <span class="sc">-</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      <span class="fl">0.002697</span><span class="sc">*</span><span class="fu">cos</span>(<span class="dv">3</span><span class="sc">*</span>gamma) <span class="sc">+</span> <span class="fl">0.001480</span><span class="sc">*</span><span class="fu">sin</span>(<span class="dv">3</span><span class="sc">*</span>gamma),</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">solar_time =</span> utc <span class="sc">+</span> (<span class="dv">4</span><span class="sc">*</span>longitude <span class="sc">+</span> eq_time)<span class="sc">*</span><span class="dv">60</span>,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">hour_angle =</span> (decimal_hour<span class="sc">*</span><span class="dv">60</span> <span class="sc">+</span> <span class="dv">4</span><span class="sc">*</span>longitude <span class="sc">+</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>                    eq_time)<span class="sc">/</span><span class="dv">4</span> <span class="sc">-</span> <span class="dv">180</span>,</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">elevation =</span> <span class="fu">asin</span>(</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sin</span>(latitude<span class="sc">*</span>pi<span class="sc">/</span><span class="dv">180</span>)<span class="sc">*</span><span class="fu">sin</span>(declination) <span class="sc">+</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>      <span class="fu">cos</span>(latitude<span class="sc">*</span>pi<span class="sc">/</span><span class="dv">180</span>)<span class="sc">*</span><span class="fu">cos</span>(declination)<span class="sc">*</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>        <span class="fu">cos</span>(hour_angle<span class="sc">*</span>pi<span class="sc">/</span><span class="dv">180</span>)</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">*</span> <span class="dv">180</span><span class="sc">/</span>pi,</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="at">light =</span> <span class="fu">case_when</span>(</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>      elevation <span class="sc">&gt;=</span> <span class="sc">-</span><span class="fl">0.833</span> <span class="sc">~</span> <span class="st">"Daylight"</span>,</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>      elevation <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">18</span>    <span class="sc">~</span> <span class="st">"Twilight"</span>,</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>      elevation <span class="sc">&lt;</span> <span class="sc">-</span><span class="dv">18</span>     <span class="sc">~</span> <span class="st">"Night"</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>station_table <span class="sc">%&gt;%</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>    <span class="at">Station =</span> station_name,</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">Location =</span> <span class="fu">unname</span>(station_names[station_name]),</span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">Site =</span> cruise_station,</span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Latitude (°N)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(latitude, <span class="dv">4</span>),</span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Longitude (°W)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="sc">-</span>longitude, <span class="dv">4</span>),</span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">CTD time (UTC)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format</span>(utc, <span class="st">"%d %b %H:%M"</span>),</span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Local solar time</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format</span>(solar_time, <span class="st">"%d %b %H:%M"</span>),</span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Solar elevation (°)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(elevation, <span class="dv">1</span>),</span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">Light =</span> light</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-stations" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-stations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: Station positions and sampling dates from the metatranscriptome metadata.
+Table&nbsp;1: Station locations, CTD cast times and estimated solar conditions at sampling.
 </figcaption>
 <div aria-describedby="tbl-stations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 11%">
-<col style="width: 27%">
-<col style="width: 17%">
-<col style="width: 20%">
-<col style="width: 22%">
+<col style="width: 5%">
+<col style="width: 15%">
+<col style="width: 13%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 6%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Station</th>
+<th style="text-align: left;">Location</th>
 <th style="text-align: left;">Site</th>
-<th style="text-align: left;">Date</th>
 <th style="text-align: right;">Latitude (°N)</th>
 <th style="text-align: right;">Longitude (°W)</th>
+<th style="text-align: left;">CTD time (UTC)</th>
+<th style="text-align: left;">Local solar time</th>
+<th style="text-align: right;">Solar elevation (°)</th>
+<th style="text-align: left;">Light</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">NB</td>
+<td style="text-align: left;">Northern Bering Sea</td>
 <td style="text-align: left;">012 – DBO2 (BCL6A)</td>
-<td style="text-align: left;">17 Sep 2023</td>
 <td style="text-align: right;">64.6722</td>
 <td style="text-align: right;">170.6420</td>
+<td style="text-align: left;">17 Sep 03:44</td>
+<td style="text-align: left;">16 Sep 16:27</td>
+<td style="text-align: right;">12.2</td>
+<td style="text-align: left;">Daylight</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">SC</td>
+<td style="text-align: left;">Southern Chukchi Sea</td>
 <td style="text-align: left;">067 – DBO3.8</td>
-<td style="text-align: left;">29 Sep 2023</td>
 <td style="text-align: right;">67.6770</td>
 <td style="text-align: right;">168.9490</td>
+<td style="text-align: left;">29 Sep 21:42</td>
+<td style="text-align: left;">29 Sep 10:36</td>
+<td style="text-align: right;">18.6</td>
+<td style="text-align: left;">Daylight</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">NC</td>
+<td style="text-align: left;">Northern Chukchi Sea</td>
 <td style="text-align: left;">058 – IC4</td>
-<td style="text-align: left;">27 Sep 2023</td>
 <td style="text-align: right;">71.4816</td>
 <td style="text-align: right;">164.9126</td>
+<td style="text-align: left;">27 Sep 11:36</td>
+<td style="text-align: left;">27 Sep 00:46</td>
+<td style="text-align: right;">-19.4</td>
+<td style="text-align: left;">Night</td>
 </tr>
 </tbody>
 </table>
@@ -313,6 +394,7 @@ Table&nbsp;1: Station positions and sampling dates from the metatranscriptome me
 </figure>
 </div>
 </div>
+<p>CTD casts were conducted at different times of the day. NB and SC were sampled during daylight, in the afternoon and morning respectively, whereas NC was sampled shortly after local solar midnight. These differences should be considered when interpreting photosynthetically active radiation (PAR) profiles and exploring potential diel variation in microbial transcription.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -405,7 +487,6 @@ Figure&nbsp;2: CTD lines end at the deepest observation. Circles show bottle and
 </div>
 </div>
 </div>
-<p>CTD and nutrient depths were calculated from pressure and latitude using the UNESCO (1983) equation and rounded to the nearest metre. Particulate and RNA depths follow the sampling records.</p>
 <p>All three stations have RNA samples from 30 m and near the bottom. Only NB and SC have retained surface libraries. The NC surface measurements provide environmental context for the deeper samples.</p>
 </section>
 <section id="measurements" class="level2" data-number="2.3">
@@ -416,7 +497,7 @@ Figure&nbsp;2: CTD lines end at the deepest observation. Circles show bottle and
 </section>
 <section id="hydrography" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Hydrography</h1>
-<p>Filled symbols mark levels with retained RNA samples. Open symbols show additional bottle observations. Lines between bottle samples guide the eye. Each panel has its own horizontal scale.</p>
+<p>Filled symbols indicate the depths at which the retained metatranscriptomic samples were collected, allowing us to assess how well the sampling strategy captured these features.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -491,7 +572,7 @@ Figure&nbsp;3: Hydrographic profiles and light availability. Fluorescence is a p
 </section>
 <section id="dissolved-inorganic-nutrients" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Dissolved inorganic nutrients</h1>
-<p>Dissolved inorganic nitrogen (DIN) is the sum of nitrate, nitrite and ammonium. DIN:P is the molar ratio of DIN to dissolved phosphate.</p>
+<p>Dissolved inorganic nitrogen (DIN) is the sum of nitrate, nitrite and ammonium. DIN:P is the molar ratio of DIN to dissolved phosphate. Open symbols represent additional bottle observations. Lines connecting discrete measurements are included to guide the eye</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -512,8 +593,9 @@ Figure&nbsp;4: Dissolved nutrient concentrations and molar DIN:P at 16 bottle sa
 </div>
 </div>
 </div>
-<p>NB retained approximately 32 µM DIN throughout the profile. At SC, DIN rose from 1.81 µM at 2 m to 10.92 µM at 45 m. The surface DIN:P ratio of 2.04 indicates little inorganic nitrogen relative to phosphate. This raises a question about microbial nitrogen acquisition, although concentrations alone cannot establish nutrient limitation.</p>
-<p>At NC, DIN increased from 0.42 to 15.76 µM between 20 and 30 m, across the density transition. Both retained samples represent the nutrient-rich lower layer, which limits comparisons with the depleted surface water.</p>
+<p><strong>NB</strong> exhibited consistently high concentrations of dissolved inorganic nutrients throughout the water column, with little vertical variability, reflecting the well-mixed conditions observed in the hydrographic profiles. In contrast, both Chukchi Sea stations showed pronounced vertical nutrient gradients associated with water column stratification.</p>
+<p>At <strong>SC</strong>, nutrient concentrations generally increased progressively with depth, whereas at <strong>NC</strong>, a sharp transition occurred between 20 and 30 m. Surface waters at NC were almost entirely depleted of dissolved inorganic nitrogen, despite measurable phosphate and silicate concentrations, suggesting potential nitrogen limitation following previous phytoplankton production. The nutricline occurred within the same depth interval as the subsurface oxygen maximum, potentially reflecting earlier or recent subsurface primary production.</p>
+<p>Below the pycnocline, elevated ammonium, phosphate and silicate concentrations coincided with reduced oxygen saturation, consistent with organic matter remineralisation and restricted vertical mixing, although differences in water mass origin may also contribute. Nutrient concentrations were remarkably similar between the two retained metatranscriptomic sampling depths at NC.</p>
 </section>
 <section id="suspended-particulate-organic-matter" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Suspended particulate organic matter</h1>
@@ -540,10 +622,8 @@ Figure&nbsp;5: Particulate concentrations, elemental ratios and stable isotope c
 </div>
 </div>
 </div>
-<p><strong>Particle concentrations.</strong> At SC, POC more than doubled from 7.73 to 17.13 µmol C/L between 30 and 45 m, while chlorophyll fluorescence fell from 0.48 to 0.20 µg/L. The deepest sample also had the highest PON and POP of the nine observations. Sinking material and sediment resuspension are both plausible contributors.</p>
-<p><strong>Elemental composition.</strong> From 30 m to the deepest sample, C:N increased at SC and NC but decreased at NB. The high surface C:P at NC (153) coincided with the lowest POP concentration (0.041 µmol P/L). No surface RNA sample is available to test a corresponding transcriptional response there.</p>
-<p><strong>Stable isotopes.</strong> At SC, δ¹³C increased from −28.54‰ at the surface to −24.08‰ near the bottom. The lowest δ¹⁵N occurred at 30 m (3.16‰). NB δ¹³C varied by only 0.32‰. These profiles, also reported in the first manuscript, are consistent with differences in particle sources or processing history but cannot distinguish between them.</p>
-<p>The SC contrast between high near-bottom POC and low fluorescence provides a starting point for the second manuscript. Do transcripts associated with organic substrate uptake and degradation also increase towards the seabed?</p>
+<p>Particulate organic matter concentrations varied little with depth at NB but increased markedly towards the seabed at <strong>SC</strong> and <strong>NC</strong>. At <strong>NC</strong>, elevated surface C:N and C:P ratios were consistent with carbon-rich organic matter under nutrient-depleted conditions, while lower C:P and N:P ratios below the pycnocline indicated relative phosphorus enrichment.</p>
+<p>Particulate δ¹³C values varied considerably between stations at the surface but converged near the seabed, suggesting more comparable carbon sources or production conditions. At <strong>NC</strong>, POC concentrations and C:N ratios increased between 30 and 37 m despite relatively homogeneous hydrographic and dissolved nutrient conditions.</p>
 </section>
 <section id="relationships-between-environmental-variables" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Relationships between environmental variables</h1>
@@ -728,10 +808,9 @@ Figure&nbsp;8: Values are standardised separately for each variable across the e
 </div>
 <p>Environmental conditions were relatively homogeneous throughout NB and between the two deeper NC samples, whereas SC exhibited pronounced vertical gradients. NB was characterised by high nutrient concentrations and lower oxygen, while NC was distinguished by colder waters and elevated nitrite and ammonium.</p>
 <p>SC_B exhibited the highest particulate organic matter concentrations despite the lowest chlorophyll fluorescence, potentially reflecting sinking or resuspended material. Interestingly, all three 30 m samples showed similar particulate C:N ratios (7.16–7.46) despite contrasting hydrographic conditions.</p>
-</section>
-<section id="implications-for-metatranscriptomic-exploration" class="level1" data-number="9">
-<h1 data-number="9"><span class="header-section-number">9</span> Implications for metatranscriptomic exploration</h1>
-<p>We will first compare SC_B with SC_M for changes in transcripts associated with organic matter degradation and substrate uptake. The same comparison at NB and NC will help assess whether these changes recur near the seabed. Across the three 30 m samples, we will examine which taxa contribute to shared functions.</p>
+<p><strong>Implications for the metatranscriptomic analysis</strong></p>
+<p>The environmental profiles highlight several factors to consider when exploring microbial transcription, including water column stratification, nutrient availability, and the quantity and composition of particulate organic matter. Differences in sampling time and the contrasting hydrographic conditions encountered at equivalent depths should also be considered when interpreting transcriptional patterns.</p>
+<p>These observations provide the environmental context for the <a href="./Metatranscriptomic_exploration.html">exploration of microbial transcription</a>.</p>
 
 
 </section>
