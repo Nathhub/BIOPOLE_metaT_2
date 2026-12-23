@@ -5,6 +5,7 @@ project:
     - Environmental_characterisation.qmd
     - Metatranscriptomic_exploration.qmd
     - Manuscript_introduction.qmd
+    - Microbial_carbon_cycling.qmd
 
 website:
   title: "BIOPOLE – Chukchi Sea"
@@ -17,6 +18,8 @@ website:
         href: Metatranscriptomic_exploration.qmd
       - text: "Manuscript introduction"
         href: Manuscript_introduction.qmd
+      - text: "Microbial carbon cycling"
+        href: Microbial_carbon_cycling.qmd
     right:
       - icon: github
         href: https://github.com/Nathhub/BIOPOLE_metaT_2
